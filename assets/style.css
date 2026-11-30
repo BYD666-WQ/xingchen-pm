@@ -1,69 +1,94 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{background:#f2eee9;color:#242424;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:#f2e8d8;color:#32281f;font-family:Georgia,"Songti SC","STSong",serif;font-size:15px;line-height:1.55;overflow-x:hidden}
 a{text-decoration:none;color:inherit}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.app{width:100%;max-width:480px;margin:0 auto;padding:0 4px 10px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px 6px;border-bottom:2px solid #68527a}
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
-.logo{width:34px;height:34px;border-radius:2px;background:#68527a;color:#fff;display:grid;place-items:center;font:900 20px/1 Arial;flex:0 0 34px}
-.brand b{display:block;font:900 22px/1.1 sans-serif;letter-spacing:.02em}
-.brand small{display:block;margin-top:2px;font:700 10px/1 Arial;color:#777;letter-spacing:.1em}
-.site-tag{flex:0 0 auto;text-align:right;font:700 15px/1.35 sans-serif;color:#555}
-.site-tag b{display:block;color:#68527a;font-size:15px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0}
-.tab{height:38px;border:1px solid #cfc6d1;border-radius:0;background:#fff;color:#555;font:800 16px/1 sans-serif}
-.tab+.tab{border-left:0}
-.tab.on{background:#68527a;border-color:#68527a;color:#fff}
-.hero{border:1px solid #d8cfda;background:#fff;margin:0 0 4px;padding:6px 8px 7px}
-.hero-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;border-bottom:2px solid #68527a;padding-bottom:4px}
-.hero-h h1{margin:0;font:900 22px/1.2 sans-serif}
-.hero-h span{font:700 15px/1.2 sans-serif;color:#777}
-.hero-mid{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin:5px 0 4px}
-.issue{font:900 34px/.95 Arial;color:#c23b45;letter-spacing:-.03em}
-.issue i{font:800 14px/1 sans-serif;font-style:normal;color:#777;margin-left:3px}
-.meta{text-align:right;font:700 15px/1.5 sans-serif;color:#555}
-.meta b{color:#c23b45}
-.core{font:900 34px/1 Arial;color:#c23b45}
-.balls{display:flex;gap:2px;justify-content:space-between;margin:4px 0 2px}
-.ball{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 24px/1 Arial;flex:0 0 44px}
-.ball.r{background:#c23b45}.ball.b{background:#31658f}.ball.g{background:#2f7a56}
-.ball.s{box-shadow:0 0 0 2px #f0cdc4}
-.ballz{display:flex;justify-content:space-between;gap:2px;font:700 14px/1.2 sans-serif;text-align:center;color:#777}
-.ballz span{width:44px;flex:0 0 44px}
-.stats{display:flex;flex-wrap:wrap;gap:2px 10px;border-top:1px solid #eee;margin-top:4px;padding-top:3px;font:700 16px/1.55 sans-serif;color:#555}
-.stats b{color:#c23b45}
-.clock{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #d8cfda;background:#fff;margin:0 0 4px;padding:5px 8px}
-.clock small{display:block;font:800 13px/1.3 Arial;color:#777;letter-spacing:.04em}
-.clock b{display:block;font:800 16px/1.3 sans-serif;margin-top:1px}
-.clock .t{font:900 28px/1 "Courier New",monospace;color:#c23b45;white-space:nowrap;letter-spacing:-.02em}
-.block{border:1px solid #d8cfda;background:#fff;margin:0 0 4px}
-.block-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:5px 8px;border-bottom:2px solid #68527a;background:#faf8fb}
-.block-h h2{margin:0;font:900 22px/1.25 sans-serif}
-.block-h span{font:700 15px/1.3 sans-serif;color:#777;text-align:right}
-.block table{width:100%;border-collapse:collapse}
-.block th{font:800 16px/1.4 sans-serif;color:#555;background:#f7f4f8;border-bottom:1px solid #ddd4de;padding:4px 6px;text-align:left;white-space:nowrap}
-.block td{font:700 16px/1.6 sans-serif;color:#333;border-bottom:1px solid #f0edf1;padding:4px 6px;vertical-align:middle;line-height:1.6}
-.block tr:last-child td{border-bottom:0}
-.cellnum{font:900 18px/1 Arial;color:#242424}
-.cellnum.r{color:#c23b45}.cellnum.b{color:#31658f}.cellnum.g{color:#2f7a56}
-.hit{color:#c23b45;font-weight:900}
-.miss{color:#999;font-weight:700}
-.tag{border:1px solid #e0d8e2;padding:0 3px;font:700 14px/1.5 sans-serif;color:#666}
-.dbtn{border:1px solid #68527a;border-radius:0;color:#68527a;font:800 14px/1.5 sans-serif;padding:1px 6px;background:#fff}
-.dbtn:active{background:#f0e9f2}
-.thumb{display:block}
-.grid12{display:grid;grid-template-columns:repeat(4,1fr)}
-.gcell{border-right:1px solid #eee;border-bottom:1px solid #eee;padding:4px 5px;font:700 15px/1.5 sans-serif;color:#444;min-width:0}
-.gcell b{font:900 18px/1.3 Arial;color:#68527a}
-.gcell i{font-style:normal;font-size:17px;font-weight:900;color:#242424;margin-right:2px}
-.gcell em{font-style:normal;color:#777;font-size:14px}
-.grid9{display:grid;grid-template-columns:repeat(3,1fr)}
-.grid9 .gcell{text-align:center;padding:7px 3px}
-.grid9 .gcell b{display:block;font:900 30px/1.15 Arial;color:#c23b45}
-.grid9 .gcell span{display:block;margin-top:2px;font:700 14px/1.2 sans-serif;color:#777}
-.phrase-t{font:700 16px/1.6 sans-serif;color:#333}
-.phrase-s{font:700 14px/1.5 sans-serif;color:#888}
-footer{border:1px solid #d8cfda;background:#fff;margin:0 0 4px;padding:8px;font:700 15px/1.7 sans-serif;color:#555;text-align:center}
-footer b{color:#68527a}
-.warn{border:1px solid #e5c6c3;background:#fdf3f2;color:#a8433f;padding:6px 8px;font:700 16px/1.6 sans-serif;margin:0 0 4px}
+.app{width:100%;max-width:500px;margin:0 auto;padding:0 15px 84px}
+.top{padding:13px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:38px;height:38px;border:1px solid #98322d;border-radius:50%;color:#98322d;display:grid;place-items:center;font:900 17px/1 Georgia,serif;flex:0 0 38px}
+.brand b{display:block;font:900 22px/1 "Songti SC",serif;letter-spacing:.1em}
+.brand small{display:block;margin-top:4px;font:700 9px/1 "Courier New",monospace;color:#7c6b59;letter-spacing:.12em}
+.site-tag{text-align:right;font:700 10px/1.5 "Courier New",monospace;color:#7c6b59}
+.site-tag b{display:block;color:#98322d;font-size:11px}
+.stubs{border-top:1px dashed #cdb79c;margin-top:4px}
+.stub{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed #cdb79c;width:100%;text-align:left;color:inherit}
+.stub i{width:30px;height:30px;border:1px solid #98322d;border-radius:50%;display:grid;place-items:center;color:#98322d;font:900 11px/1 "Songti SC",serif;font-style:normal;flex:0 0 30px}
+.stub .sl{display:flex;align-items:center;gap:8px}
+.stub b{display:block;font:900 15px/1.2 "Songti SC",serif}
+.stub span{display:block;margin-top:2px;font:700 10px/1.2 "Courier New",monospace;color:#7c6b59}
+.stub em{font:900 14px/1 "Courier New",monospace;color:#98322d;font-style:normal}
+.stub.on{background:#fffaf0}
+.stub.on b{color:#98322d}
+.ticket{background:#fffaf0;border:1px solid #cdb79c;position:relative;padding:13px 14px 11px;margin-top:8px}
+.ticket:before,.ticket:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#f2e8d8;border:1px solid #cdb79c;top:58%}
+.ticket:before{left:-12px}.ticket:after{right:-12px}
+.th{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #cdb79c;padding-bottom:8px}
+.th small{font:800 9px/1 "Courier New",monospace;letter-spacing:.12em;color:#7c6b59}
+.th b{display:block;margin-top:5px;font:900 34px/.9 "Courier New",monospace;color:#98322d}
+.th b em{font:700 11px/1 "Songti SC",serif;color:#7c6b59;font-style:normal;margin-left:3px}
+.th p{margin:0;text-align:right;font:700 10px/1.6 "Courier New",monospace;color:#7c6b59;white-space:nowrap}
+.th p b{font:800 12px/1.4 Arial;color:#32281f}
+.balls{display:flex;justify-content:space-between;gap:1px;margin:13px 0 9px}.plus{display:inline-block;font:900 16px/1 Arial;color:#c9a227;margin:9px 1px 0;flex:none}
+.bw{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0}
+.b{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;border:1px solid #98322d;background:transparent;color:#98322d;font:900 24px/1 "Courier New",monospace}
+.b.b{background:transparent;border-color:#35647e;color:#2f5b73}
+.b.g{border-color:#3e6e51;color:#375f47}
+.b.special{background:#98322d;color:#fffaf0}
+.z{font:700 10px/1 "Songti SC",serif;color:#7c6b59;white-space:nowrap}
+.tf{display:flex;justify-content:space-between;gap:6px;border-top:1px dashed #cdb79c;padding-top:8px;font:700 10px/1.4 "Courier New",monospace;color:#7c6b59}
+.tf b{color:#98322d}
+.cd{background:#98322d;color:#fffaf0;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;position:relative}
+.cd:before,.cd:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#f2e8d8;border:1px solid #cdb79c;top:50%;transform:translateY(-50%)}
+.cd:before{left:-10px}.cd:after{right:-10px}
+.cd small{font:700 9px/1.3 "Courier New",monospace;letter-spacing:.08em}
+.cd b{display:block;margin-top:3px;font:700 12px/1.3 "Songti SC",serif}
+.cd .t{font:900 22px/1 "Courier New",monospace;white-space:nowrap}
+.sec{display:flex;justify-content:space-between;align-items:flex-end;margin:15px 1px 6px}
+.sec h2{margin:0;font:900 20px/1.2 "Songti SC",serif;letter-spacing:.06em}
+.sec span{font:700 10px/1 "Courier New",monospace;color:#7c6b59}
+.block{background:#fffaf0;border:1px solid #cdb79c;margin:0 0 4px;position:relative}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 10px;border-bottom:1px dashed #cdb79c}
+.bh h3{margin:0;font:900 20px/1.25 "Songti SC",serif;letter-spacing:.04em;color:#32281f}
+.bh span{font:700 10px/1.3 "Courier New",monospace;color:#7c6b59;text-align:right}
+.rec{padding:5px 10px;border-bottom:1px dotted #ddc9ae;font:700 15px/1.55 "Courier New",monospace;color:#32281f;word-break:break-word}
+.rec .line{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.rec .txt{flex:1;min-width:0}
+.rec .badge{flex:0 0 auto;font:900 12px/1.5 "Courier New",monospace;padding:0 5px;border:1px solid currentColor;margin-top:1px}
+.rec.hit .badge{color:#1f7a4d;background:#eaf6ee}
+.rec.miss .badge{color:#a5302b;background:#fbeeed}
+.rec.pend .badge{color:#a97834;background:#fbf3e6}
+.rec.hit .txt{color:#1d5c3d}
+.rec.miss .txt{color:#7d2a26}
+.rec .pickline{font:700 13px/1.45 "Courier New",monospace;color:#8a7663;margin-top:2px;word-break:break-word}
+.rec:last-child{border-bottom:0}
+.rec:last-child{border-bottom:0}
+.rec b.i{color:#98322d;font-weight:900}
+.rec .rn{font:900 15px/1.4 "Songti SC",serif;color:#32281f;margin:0 3px}
+.rec .pick{color:#98322d;font-weight:900;border-bottom:1px solid #e7cdbd}
+.rec .res{font-weight:900;color:#32281f}
+
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-left:1px solid #cdb79c;border-top:1px solid #cdb79c}
+.gcard{border-right:1px solid #cdb79c;border-bottom:1px solid #cdb79c;padding:7px 5px 6px;text-align:center;min-width:0}
+.gcard svg{display:block;margin:0 auto 4px}
+.gcard b{display:block;font:900 14px/1.3 "Songti SC",serif}
+.gcard span{display:block;margin-top:2px;font:700 10px/1.3 "Courier New",monospace;color:#7c6b59}
+.dl{border-top:1px solid #32281f}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px dotted #cdb79c;font:700 11px/1.4 "Courier New",monospace;color:#7c6b59}
+.drow b{color:#32281f;font:700 13px/1.4 "Courier New",monospace}
+.dbtn{border:1px solid #98322d;color:#98322d;background:#fffaf0;font:800 12px/1.6 "Courier New",monospace;padding:0 8px}
+.rows{border-top:1px solid #32281f}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px dotted #cdb79c;font:700 11px/1.4 "Courier New",monospace;color:#7c6b59}
+.hrow b{color:#32281f}
+.note{text-align:center;font:700 9px/1.6 "Courier New",monospace;color:#7c6b59;margin:12px 0 0}
+.nav{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,500px);height:68px;background:#fffaf0;border-top:1px solid #cdb79c;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#7c6b59;font:700 10px/1 "Songti SC",serif;min-height:44px}
+.nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5}
+.nav a.on{color:#98322d}
+.warn{border:1px dashed #98322d;color:#98322d;padding:6px 10px;font:700 12px/1.5 "Courier New",monospace;margin:8px 0}
+@media(max-width:360px){.app{padding-left:12px;padding-right:12px}.rec{font-size:14px}.b{width:32px;height:32px}}
+.plus{font:900 16px/1 "Courier New",monospace;color:#98322d;align-self:center;padding:0 2px;flex:0 0 auto}
+.arch{border-top:1px solid #32281f}
+.arow{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px dotted #cdb79c;font:700 12px/1.4 "Courier New",monospace;color:#7c6b59}
+.arow b{color:#32281f;font:700 13px/1.4 "Courier New",monospace}
+.arow a{color:#98322d}
