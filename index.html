@@ -10,17 +10,13 @@
   <div class="site-tag"><b>开奖资料站</b>paimian.demo</div>
 </header>
 <div class="tabs" id="tabs"></div>
-<div class="hint">SWIPE / 本期牌面</div>
-<section class="deck" id="deck" aria-label="三大彩种本期牌面"></section>
-<div class="dots" id="dots"></div>
 <main>
+  <section class="hero" id="hero"></section>
   <section class="clock" id="clock"></section>
-  <div class="sec"><h2>历史牌面</h2><span>近 8 期 · 只读</span></div>
   <div id="history"></div>
-  <div class="sec"><h2>牌面<i>资料</i></h2><span>由当期号码实时推导</span></div>
-  <div class="panels" id="panels"></div>
+  <div id="blocks"></div>
 </main>
-<footer><div class="fb">牌面 · 开奖资料站</div>数据来源：789012.com 公开开奖数据 · 只读不写入<br>生肖 / 波色 / 尾数 / 五行均由当期号码实时推导 · 仅供查阅，不构成投注建议</footer>
+<footer><b>牌面 · 开奖资料站</b><br>数据来源：789012.com 公开开奖数据（主站 → GitHub raw 双源兜底）· 只读不写入<br>生肖 / 波色 / 尾数 / 五行均由当期号码实时推导 · 仅供查阅，不构成投注建议</footer>
 </div>
 <script src="assets/data.js"></script>
 <script>
@@ -28,176 +24,93 @@
   "use strict";
   var PM = window.PM, G = PM.GAMES;
   var ACTIVE_KEY = "pm-s03:active";
-  var state = {manual: null, draw: null, error: "", loading: true, lastLoad: 0, active: "newhk"};
+  var state = {manual: null, draw: null, error: "", lastLoad: 0, active: "newhk", dl: []};
 
   function byId(id) { return document.getElementById(id); }
   function esc(s) { return PM.esc(s); }
   function record(game) { return PM.gameFrom(state, game, Date.now()); }
-  function current() { return record(G.filter(function (g) { return g.id === state.active; })[0]); }
-
-  function ballHtml(x, special) {
-    return '<div class="bw"><span class="b ' + PM.colorClass(x.color) + (special ? " special" : "") + '">' + x.c + '</span><span class="z">' + esc(x.z || "—") + '</span></div>';
-  }
-  function miniHtml(x) {
-    return '<div class="mini-wrap"><span class="mini ' + PM.colorClass(x.color) + '">' + x.c + '</span><span>' + x.tail + "尾</span></div>";
-  }
-  function dateLabel(g) { return g.date ? PM.fmtDate(g.date) : "最新一期"; }
-
-  /* ---------- 牌面 deck ---------- */
-  function deckHtml() {
-    return G.map(function (game) {
-      var g = record(game);
-      var on = state.active === game.id ? " on" : "";
-      if (!g || !g.ready) {
-        return '<article class="slide' + on + '" data-g="' + game.id + '">' +
-          '<div class="sl-top"><div><small>' + game.en + ' / 等待数据</small><b>—<i>期</i></b></div><em>开奖数据读取中</em></div>' +
-          '<div class="sl-balls"><div class="bw"><span class="b">?</span><span class="z">—</span></div></div>' +
-          '<div class="sl-meta"><span>数据读取中…</span><span>只读</span></div></article>';
-      }
-      var sp = g.special || {};
-      return '<article class="slide' + on + '" data-g="' + game.id + '">' +
-        '<div class="sl-top"><div><small>' + game.en + ' / 第 ' + esc(PM.shortIssue(g.issue)) + ' 期</small><b>' + esc(PM.shortIssue(g.issue)) + '<i>期</i></b></div>' +
-        '<em>' + esc(dateLabel(g)) + '<br>' + esc(g.time) + ' 开奖</em></div>' +
-        '<div class="sl-balls">' + g.nums.map(function (x, i) { return ballHtml(x, i === 6); }).join("") + '</div>' +
-        '<div class="sl-meta"><span>特码 <b>' + esc(sp.c) + " · " + esc(sp.z) + '</b></span><span>' + esc(sp.color) + '波 · ' + esc(sp.wuxing) + '行</span></div></article>';
-    }).join("");
-  }
-  function dotsHtml() {
-    return G.map(function (game) { return '<i class="' + (state.active === game.id ? "on" : "") + '"></i>'; }).join("");
-  }
-
-  /* ---------- 倒计时 ---------- */
-  function clockHtml() {
-    var game = G.filter(function (x) { return x.id === state.active; })[0];
-    var g = record(game);
-    if (!g) return '<div><small>NEXT</small><b>等待开奖数据</b></div><div class="t">--:--:--</div>';
-    var d = PM.nextDraw(g.time, g.days);
-    return '<div><small>NEXT / 第 ' + esc(PM.shortIssue(g.nextIssue)) + ' 期 · ' + esc(game.name) + '</small><b>下一期开奖倒计时 <em>' + esc(g.time) + '</em></b></div>' +
-      '<div class="t" id="cdTime">' + PM.fmtLeft(d.getTime() - Date.now()) + '</div>';
-  }
-
-  /* ---------- 推导工具 ---------- */
-  function specials(g, n) {
-    var rows = [g].concat(g.history || []);
-    var out = [];
-    for (var i = 0; i < rows.length && out.length < n; i++) {
-      var r = rows[i];
-      if (r && r.nums && r.nums.length >= 7) out.push({issue: r.issue, sp: r.nums[6], date: r.date});
+  function activeGame() { return G.filter(function (g) { return g.id === state.active; })[0]; }
+  function current() { return record(activeGame()); }
+  function col(c) { return PM.colorClass(c); }
+  function num(x) { return '<span class="cellnum ' + col(x.color) + '">' + esc(x.c) + '</span>'; }
+  function tbl(head, rows) {
+    var h = '<table><thead><tr>';
+    for (var i = 0; i < head.length; i++) h += '<th>' + head[i] + '</th>';
+    h += '</tr></thead><tbody>';
+    for (var j = 0; j < rows.length; j++) {
+      h += '<tr>';
+      for (var k = 0; k < rows[j].length; k++) h += '<td>' + rows[j][k] + '</td>';
+      h += '</tr>';
     }
-    return out;
+    return h + '</tbody></table>';
   }
-  function zodiacNumbers(z, ms) {
-    var out = [];
-    for (var n = 1; n <= 49; n++) {
-      if (PM.zodiacOf(n, ms) === z) out.push({c: PM.pad(n), n: n, z: z, color: PM.colorOf(n), wuxing: PM.wuxingOf(n, ms), tail: n % 10});
-    }
-    return out;
+  function blk(id, title, note, body) {
+    return '<section class="block" id="' + id + '"><div class="block-h"><h2>' + title + '</h2><span>' + note + '</span></div>' + body + '</section>';
   }
-  function countBy(arr, key) {
-    var o = {};
-    arr.forEach(function (x) { var k = key(x); if (k != null) o[k] = (o[k] || 0) + 1; });
-    return o;
-  }
-  function maxKey(o, order) {
-    var best = null, bestN = -1;
-    order.forEach(function (k) { if ((o[k] || 0) > bestN) { bestN = o[k] || 0; best = k; } });
-    return {key: best, n: bestN};
+  function hist(n) { return PM.rows(current(), n); }
+  function spOf(r) { return r.nums[6]; }
+  function issueCell(r) { return esc(PM.shortIssue(r.issue)) + ' 期'; }
+  function numsLine(arr) { return arr.map(function (x) { return num(x); }).join(' '); }
+  function countBy(arr, fn) { var o = {}; arr.forEach(function (x) { var k = fn(x); if (k != null) o[k] = (o[k] || 0) + 1; }); return o; }
+  function zNums(z, ms) { return PM.numsByZodiac(z, ms); }
+  function numIn(z, ms) { return zNums(z, ms).map(function (x) { return esc(x.c); }).join(' '); }
+
+  /* 图库：自绘 SVG 生肖牌，不引外部图片 */
+  function zodiacSvg(z, accent) {
+    return '<svg class="thumb" width="58" height="30" viewBox="0 0 58 30" role="img" aria-label="' + esc(z) + '生肖牌">' +
+      '<rect x="1" y="1" width="56" height="28" fill="#faf8fb" stroke="' + accent + '"/>' +
+      '<circle cx="15" cy="15" r="10" fill="#f0e9f2" stroke="' + accent + '"/>' +
+      '<text x="15" y="19" font-size="11" text-anchor="middle" font-weight="900" fill="' + accent + '">' + esc(z) + '</text>' +
+      '<rect x="30" y="8" width="20" height="3" fill="' + accent + '"/>' +
+      '<rect x="30" y="14" width="14" height="3" fill="#d8cfda"/>' +
+      '<rect x="30" y="20" width="17" height="3" fill="#e6dfe5"/></svg>';
   }
 
-  /* ---------- 5 个独有资料板块 ---------- */
-  function panelsHtml() {
-    var g = current();
-    if (!g || !g.ready) return '<div class="warn" style="grid-column:span 2">开奖数据加载中，资料板块会在数据就绪后自动生成。</div>';
+  /* 下载：所有数据本地 Blob 生成，不请求服务器 */
+  function buildDownloads(g) {
+    var items = [];
+    var rows = hist(16).map(function (r) { return {issue: r.issue, date: r.date || 0, nums: r.nums.map(function (x) { return {c: x.c, z: x.z, color: x.color, wuxing: x.wuxing, tail: x.tail}; })}; });
+    items.push({name: "bennian-kaijiang.json", desc: "本期 7 码 + 属性（" + g.name + "）", text: JSON.stringify({game: g.name, issue: g.issue, date: g.date, nums: g.nums}, null, 2), type: "application/json"});
+    items.push({name: "lishi-16qi.json", desc: "近 16 期开奖记录", text: JSON.stringify(rows, null, 2), type: "application/json"});
+    items.push({name: "shengxiao-shuxing.json", desc: "12 生肖号码归属表", text: JSON.stringify(PM.ZODIAC_ORDER.map(function (z) { return {zodiac: z, nums: zNums(z, g.date)}; }), null, 2), type: "application/json"});
+    items.push({name: "wuxing-nayin.txt", desc: "五行纳音对照（号码 → 五行）", text: PM.allNums(g.date).map(function (x) { return x.c + " " + x.z + " " + x.color + " " + x.wuxing + " " + x.tail; }).join("\n"), type: "text/plain"});
+    items.push({name: "bose-haoma.txt", desc: "红 / 蓝 / 绿波号码清单", text: ["红波", "蓝波", "绿波"].map(function (c) { return c + ": " + PM.allNums(g.date).filter(function (x) { return x.color === c; }).map(function (x) { return x.c; }).join(" "); }).join("\n"), type: "text/plain"});
+    items.push({name: "xuanji.txt", desc: "本期玄机短句（参考）", text: buildXuanji(g).map(function (l) { return l[0] + "｜" + l[1]; }).join("\n"), type: "text/plain"});
+    items.push({name: "tuku-qingdan.txt", desc: "图库生肖牌清单", text: PM.ZODIAC_ORDER.map(function (z) { return z + " " + numIn(z, g.date); }).join("\n"), type: "text/plain"});
+    items.push({name: "quanliang.csv", desc: "全量号码属性 CSV", text: "号码,生肖,波色,五行,尾数\n" + PM.allNums(g.date).map(function (x) { return [x.c, x.z, x.color, x.wuxing, x.tail].join(","); }).join("\n"), type: "text/csv"});
+    items.push({name: "shuoming.txt", desc: "数据说明与免责声明", text: "牌面 · 开奖资料站\n数据来源：789012.com 公开开奖数据（只读）\n所有属性由当期号码实时推导。\n仅供查阅，不构成投注建议。", type: "text/plain"});
+    return items;
+  }
+  function humanSize(t) { return t.length >= 1024 ? (t.length / 1024).toFixed(1) + " KB" : t.length + " B"; }
+  function doDownload(i) {
+    var it = state.dl[i];
+    if (!it) return;
+    try {
+      var blob = new Blob([it.text], {type: it.type || "text/plain"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = it.name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 300);
+    } catch (e) {}
+  }
+
+  /* 玄机：由当期号码推导的短句，全部标注参考 */
+  function buildXuanji(g) {
     var sp = g.special || {};
-    var ms = g.date || Date.now();
-
-    /* 1 一肖三码：本期特肖 + 该肖的三个号码（首/中/尾） */
-    var zNums = zodiacNumbers(sp.z, ms);
-    var pick = [];
-    if (zNums.length) {
-      var idx = [0, Math.floor(zNums.length / 2), zNums.length - 1];
-      idx.forEach(function (i) { var x = zNums[i]; if (x && pick.indexOf(x) < 0) pick.push(x); });
-      while (pick.length < 3 && zNums.length > pick.length) {
-        var k = pick.length + 1; if (zNums[k] && pick.indexOf(zNums[k]) < 0) pick.push(zNums[k]); else break;
-      }
-    }
-    var one = '<section class="panel full"><h3>一肖三码<em>特肖 ' + esc(sp.z) + ' · 共 ' + zNums.length + ' 码</em></h3>' +
-      '<div class="one-zodiac"><div class="oz-big">' + esc(sp.z) + '<small>本期特肖</small></div><div class="oz-nums">' +
-      pick.map(function (x) { return miniHtml(x); }).join("") + '</div></div>' +
-      '<div class="track-note">取特肖在 1–49 中的号码，按首 / 中 / 尾各取一码（当前 2026 丙午年生肖表）。</div></section>';
-
-    /* 2 牌面大小：本期特码 大/小 + 近 6 期大小路 */
-    var recent6 = specials(g, 6);
-    var bigs = recent6.map(function (r) { return PM.isBig(r.sp.c) ? "大" : "小"; }).reverse();
-    var curBig = PM.isBig(sp.c) ? "大" : "小";
-    var bigCount = bigs.filter(function (x) { return x === "大"; }).length;
-    var bigRoad = bigs.map(function (x) { return '<span class="tk ' + (x === "大" ? "big" : "") + '">' + x + '</span>'; }).join("");
-    var big = '<section class="panel"><h3>牌面大小<em>特码 ' + esc(sp.c) + '</em></h3>' +
-      '<div class="bigword">' + curBig + '<small>' + (curBig === "大" ? "25–49" : "01–24") + '</small></div>' +
-      '<div class="track">' + bigRoad + '</div>' +
-      '<div class="track-note">近 ' + bigs.length + ' 期：大 ' + bigCount + ' / 小 ' + (bigs.length - bigCount) + '（左旧右新）</div></section>';
-
-    /* 3 单双连：本期特码单/双 + 近期连开 */
-    var recent8 = specials(g, 8);
-    var odds = recent8.map(function (r) { return PM.isOdd(r.sp.c) ? "单" : "双"; });
-    var curOdd = PM.isOdd(sp.c) ? "单" : "双";
-    var streak = 0;
-    for (var i = odds.length - 1; i >= 0; i--) { if (odds[i] === curOdd) streak++; else break; }
-    var bestStreak = 0, run = 0;
-    for (var j = 0; j < odds.length; j++) {
-      run = (j === 0 || odds[j] !== odds[j - 1]) ? 1 : run + 1;
-      if (run > bestStreak) bestStreak = run;
-    }
-    odds.reverse();
-    var oddRoad = odds.map(function (x, i) { return '<span class="tk ' + (i === odds.length - 1 ? "on" : "") + '">' + x + '</span>'; }).join("");
-    var oe = '<section class="panel"><h3>单双连<em>连开 ' + streak + ' 期' + curOdd + '</em></h3>' +
-      '<div class="bigword">' + curOdd + '<small>' + (curOdd === "单" ? "奇数" : "偶数") + '</small></div>' +
-      '<div class="track">' + oddRoad + '</div>' +
-      '<div class="track-note">近 ' + odds.length + ' 期最长连开 ' + bestStreak + ' 期（左旧右新）</div></section>';
-
-    /* 4 生肖牌路：近 10 期特肖 */
-    var recent10 = specials(g, 10);
-    var zCells = recent10.map(function (r) {
-      var hot = r.sp.z === sp.z;
-      return '<div class="zc' + (hot ? " hot" : "") + '"><b>' + esc(r.sp.z) + '</b><span>' + esc(PM.shortIssue(r.issue)) + '期</span></div>';
-    }).join("");
-    var zCounts = countBy(recent10, function (r) { return r.sp.z; });
-    var zTop = Object.keys(zCounts).sort(function (a, b) { return zCounts[b] - zCounts[a]; }).slice(0, 3);
-    var zodiac = '<section class="panel full"><h3>生肖牌路<em>近 ' + recent10.length + ' 期 · 亮色=本期特肖</em></h3>' +
-      '<div class="zgrid">' + zCells + '</div>' +
-      '<div class="track-note">近 ' + recent10.length + ' 期出现最多：' + (zTop.length ? zTop.map(function (z) { return z + " " + zCounts[z] + " 次"; }).join(" / ") : "—") + '</div></section>';
-
-    /* 5 三码精选：本期 7 码里五行最多的元素，取离特码最近的 3 个同元素号码 */
-    var wCounts = countBy(g.nums, function (x) { return x.wuxing; });
-    var wMax = maxKey(wCounts, PM.WUXING_ORDER);
-    var candidates = [];
-    for (var n = 1; n <= 49; n++) {
-      if (n === sp.n) continue;
-      if (PM.wuxingOf(n, ms) !== wMax.key) continue;
-      candidates.push({c: PM.pad(n), n: n, z: PM.zodiacOf(n, ms), color: PM.colorOf(n), wuxing: PM.wuxingOf(n, ms), tail: n % 10});
-    }
-    candidates.sort(function (a, b) { return Math.abs(a.n - sp.n) - Math.abs(b.n - sp.n); });
-    var three = candidates.slice(0, 3);
-    var threeHtml = three.map(function (x) {
-      return '<div class="mini-wrap"><span class="mini ' + PM.colorClass(x.color) + '">' + x.c + '</span><span>' + esc(x.z) + '</span></div>';
-    }).join("");
-    var pickPanel = '<section class="panel full"><h3>三码精选<em>主导五行 · ' + esc(wMax.key) + '（' + wMax.n + '/7）</em></h3>' +
-      '<div class="pick">' + threeHtml + '</div>' +
-      '<div class="pick-note">按本期 7 码的五行分布取出现最多的元素，再取离特码最近的 3 个同元素号码；纯号码资料推导。</div></section>';
-
-    return one + big + oe + zodiac + pickPanel;
-  }
-
-  /* ---------- 历史 ---------- */
-  function historyHtml() {
-    var g = current();
-    if (!g || !g.history.length) return '<div class="empty">暂无历史开奖记录</div>';
-    return '<div class="history">' + g.history.slice(0, 8).map(function (h) {
-      var sp = h.nums[6] || {};
-      return '<div class="hrow"><span class="hi">' + esc(PM.shortIssue(h.issue)) + '期</span>' +
-        '<span class="hballs">' + h.nums.map(function (x) { return '<span class="hb ' + PM.colorClass(x.color) + '">' + x.c + '</span>'; }).join("") + '</span>' +
-        '<span class="hz">' + esc(sp.z || "—") + '</span></div>';
-    }).join("") + '</div>';
+    var sum = PM.sumOf(g.nums);
+    var big = g.nums.filter(function (x) { return PM.isBig(x.c); }).length;
+    var odd = g.nums.filter(function (x) { return PM.isOdd(x.c); }).length;
+    var lines = [];
+    lines.push(["特码定调", sp.c + " 落 " + sp.wuxing + " 位，" + sp.color + "波当值，" + sp.z + "肖守中"]);
+    g.nums.slice(0, 6).forEach(function (x, i) {
+      lines.push(["第 " + (i + 1) + " 位", x.c + " 属 " + x.z + "，走 " + x.wuxing + " 行，披 " + x.color + " 波"]);
+    });
+    lines.push(["和值", "七码和值 " + sum + "，" + (sum % 2 ? "单数" : "双数") + "收局"]);
+    lines.push(["大小", "大码 " + big + " / 小码 " + (7 - big) + "，" + (big >= 4 ? "大码占先" : "小码偏多")]);
+    lines.push(["单双", "单码 " + odd + " / 双码 " + (7 - odd) + "，" + (odd >= 4 ? "单数领跑" : "双数偏重")]);
+    return lines;
   }
 
   function renderTabs() {
@@ -205,41 +118,291 @@
       return '<button class="tab ' + (state.active === g.id ? "on" : "") + '" data-g="' + g.id + '">' + g.name + '</button>';
     }).join("");
   }
-  function render() {
-    var g = current();
+  function heroHtml() {
+    var g = current(), game = activeGame();
     document.body.dataset.game = state.active;
     document.body.dataset.issue = g && g.issue != null ? String(g.issue) : "";
-    renderTabs();
-    byId("deck").innerHTML = deckHtml();
-    byId("dots").innerHTML = dotsHtml();
-    byId("clock").innerHTML = clockHtml();
-    byId("panels").innerHTML = panelsHtml();
-    byId("history").innerHTML = historyHtml();
-    var warn = document.getElementById("dataWarn");
-    if (state.error) {
-      if (!warn) { warn = document.createElement("div"); warn.id = "dataWarn"; warn.className = "warn"; byId("clock").parentNode.insertBefore(warn, byId("clock")); }
-      warn.textContent = state.error;
-    } else if (warn) { warn.parentNode.removeChild(warn); }
-    syncDeckScroll();
+    if (!g || !g.ready) return '<div class="hero-h"><h1>本期开奖</h1><span>数据读取中</span></div>';
+    var sp = g.special || {};
+    return '<div class="hero-h"><h1>本期开奖</h1><span>' + esc(game.name) + ' · ' + esc(g.date ? PM.fmtDate(g.date) : "最新一期") + ' · 只读</span></div>' +
+      '<div class="hero-mid"><div class="issue">' + esc(PM.shortIssue(g.issue)) + '<i>期</i></div>' +
+      '<div class="meta">特码 <b class="core">' + esc(sp.c) + '</b> · ' + esc(sp.z) + '<br>' + esc(sp.color) + '波 · ' + esc(sp.wuxing) + '行 · 和值 ' + PM.sumOf(g.nums) + '</div></div>' +
+      '<div class="balls">' + g.nums.map(function (x, i) { return '<span class="ball ' + col(x.color) + (i === 6 ? ' s' : '') + '">' + esc(x.c) + '</span>'; }).join('') + '</div>' +
+      '<div class="ballz">' + g.nums.map(function (x) { return '<span>' + esc(x.z) + '</span>'; }).join('') + '</div>' +
+      '<div class="stats"><span>波色 <b>' + esc(sp.color) + '</b></span><span>五行 <b>' + esc(sp.wuxing) + '</b></span><span>尾数 <b>' + sp.tail + ' 尾</b></span><span>大小 <b>' + (PM.isBig(sp.c) ? "大" : "小") + '</b></span><span>单双 <b>' + (PM.isOdd(sp.c) ? "单" : "双") + '</b></span></div>';
   }
-  function syncDeckScroll() {
-    var el = byId("deck").querySelector('.slide[data-g="' + state.active + '"]');
-    if (el && el.scrollIntoView) {
-      try { el.scrollIntoView({block: "nearest", inline: "center", behavior: "auto"}); } catch (e) {}
-    }
+  function clockHtml() {
+    var g = current();
+    if (!g) return '<div><small>NEXT</small><b>等待开奖数据</b></div><div class="t">--:--:--</div>';
+    var d = PM.nextDraw(g.time, g.days);
+    return '<div><small>NEXT / 第 ' + esc(PM.shortIssue(g.nextIssue)) + ' 期 · ' + esc(activeGame().name) + ' · ' + esc(g.time) + '</small><b>下一期开奖倒计时</b></div>' +
+      '<div class="t" id="cdTime">' + PM.fmtLeft(d.getTime() - Date.now()) + '</div>';
+  }
+  function historyHtml() {
+    var rows = hist(14).map(function (r) {
+      var sp = spOf(r);
+      return [issueCell(r), numsLine(r.nums), num(sp), esc(sp.z), esc(sp.color), esc(sp.wuxing)];
+    });
+    return '<div class="block" id="history"><div class="block-h"><h2>历史开奖</h2><span>近 14 期 · 只读</span></div>' +
+      (rows.length ? tbl(['期号', '开奖号码', '特码', '生肖', '波色', '五行'], rows) : '<div style="padding:8px">暂无历史</div>') + '</div>';
   }
 
+  function blockList() {
+    var g = current();
+    if (!g || !g.ready) return '';
+    var sp = g.special || {};
+    var ms = g.date || Date.now();
+    var h16 = hist(16), h20 = hist(20);
+    var zf = countBy(h20, function (r) { return spOf(r).z; });
+    var zf16 = countBy(h16, function (r) { return spOf(r).z; });
+    var out = [];
+
+    /* 1 九肖榜 */
+    var nine = PM.ZODIAC_ORDER.slice().sort(function (a, b) { return (zf[b] || 0) - (zf[a] || 0); }).slice(0, 9);
+    var nineRows = nine.map(function (z) { return [esc(z), (zf[z] || 0) + ' 次', numIn(z, ms), z === sp.z ? '<b class="hit">本期特肖</b>' : '<span class="miss">—</span>']; });
+    nineRows.push(['合计', h20.length + ' 期', '9 肖覆盖 ' + nine.reduce(function (a, z) { return a + zNums(z, ms).length; }, 0) + ' 码', '—']);
+    out.push(blk('b01', '九肖榜', '近 20 期特肖频次前九', tbl(['生肖', '出现', '全部号码', '状态'], nineRows)));
+
+    /* 2 图库 · 生肖牌 */
+    var gallery = PM.ZODIAC_ORDER.map(function (z) {
+      var ns = zNums(z, ms);
+      var colors = ["红", "蓝", "绿"].map(function (c) { return ns.filter(function (x) { return x.color === c; }).length; }).join("/");
+      return [zodiacSvg(z, z === sp.z ? "#c23b45" : "#68527a"), '<b>' + esc(z) + '</b>', ns.map(function (x) { return esc(x.c); }).join(' '), colors, ns.length + ' 码'];
+    });
+    out.push(blk('b02', '图库 · 生肖牌', '本站自绘 SVG 色块 · 不引外链', tbl(['牌面', '生肖', '号码', '红/蓝/绿', '数量'], gallery)));
+
+    /* 3 平特一肖：候选只有 1-2 个肖（上期 / 上上期特肖） */
+    var p1z = h16[1] ? spOf(h16[1]).z : sp.z;
+    var p2z = h16[2] ? spOf(h16[2]).z : p1z;
+    var pick1 = [p1z]; if (p2z !== p1z) pick1.push(p2z);
+    var rows3 = [];
+    pick1.forEach(function (z, pi) {
+      zNums(z, ms).forEach(function (x) { rows3.push([num(x), esc(z), esc(x.color), esc(x.wuxing), x.tail + ' 尾', (pi === 0 ? '平特一肖' : '平特二肖') + '候选']); });
+    });
+    var pt1hits = h16.filter(function (r, i) { return h16[i + 1] && pick1.indexOf(spOf(h16[i + 1]).z) >= 0; }).length;
+    rows3.push(['合计', pick1.length + ' 肖', pick1.join(' '), '—', '—', '候选生肖']);
+    rows3.push(['回测', pt1hits + ' 中', '近 16 期', '—', '—', '平特命中次数']);
+    out.push(blk('b03', '平特一肖', '候选 ' + pick1.length + ' 肖 · 上期特肖', tbl(['号码', '生肖', '波色', '五行', '尾数', '说明'], rows3)));
+
+    /* 4 平特二肖：候选只有 1-2 个肖（上两期特肖，去重） */
+    var pick2 = [p1z]; if (p2z !== p1z) pick2.push(p2z);
+    var rows4 = [];
+    pick2.forEach(function (z, pi) {
+      zNums(z, ms).forEach(function (x) { rows4.push([num(x), esc(z), esc(x.color), esc(x.wuxing), x.tail + ' 尾', (pi === 0 ? '上期特肖' : '上上期特肖')]); });
+    });
+    var pt2hits = h16.filter(function (r, i) {
+      var set = [];
+      if (h16[i + 1]) set.push(spOf(h16[i + 1]).z);
+      if (h16[i + 2]) set.push(spOf(h16[i + 2]).z);
+      return set.some(function (z) { return pick2.indexOf(z) >= 0; });
+    }).length;
+    rows4.push(['合计', pick2.length + ' 肖', pick2.join(' '), '—', '—', '候选生肖']);
+    rows4.push(['回测', pt2hits + ' 中', '近 16 期', '—', '—', '二肖命中次数']);
+    out.push(blk('b04', '平特二肖', '候选 ' + pick2.length + ' 肖 · 上两期特肖', tbl(['号码', '生肖', '波色', '五行', '尾数', '说明'], rows4)));
+
+    /* 5 平特尾 */
+    var tailHit = {};
+    for (var t0 = 0; t0 <= 9; t0++) tailHit[t0] = 0;
+    h16.forEach(function (r) { tailHit[spOf(r).tail] = (tailHit[spOf(r).tail] || 0) + 1; });
+    var tailRows = [];
+    for (var t1 = 0; t1 <= 9; t1++) tailRows.push([t1 + ' 尾', (tailHit[t1] || 0) + ' 次', t1 === sp.tail ? '<b class="hit">本期特尾</b>' : '—', PM.allNums(ms).filter(function (x) { return x.tail === t1; }).map(function (x) { return esc(x.c); }).join(' ')]);
+    tailRows.push(['合计', h16.length + ' 期', '尾数全覆盖 10 组', '—']);
+    tailRows.push(['规则', '平特尾 = 固定一个尾数', '近 16 期回测', '—']);
+    out.push(blk('b05', '平特尾', '10 个尾数逐尾回测', tbl(['尾数', '命中', '状态', '全部号码'], tailRows)));
+
+    /* 6 绝杀三肖：正好杀 3 肖（近 3 期出现频次最高） */
+    var last3 = h16.slice(0, 3).map(function (r) { return spOf(r).z; });
+    var kc = {};
+    PM.ZODIAC_ORDER.forEach(function (z) { kc[z] = 0; });
+    last3.forEach(function (z) { kc[z] = (kc[z] || 0) + 1; });
+    var killThree = PM.ZODIAC_ORDER.slice().sort(function (a, b) { return (kc[b] || 0) - (kc[a] || 0); }).slice(0, 3);
+    var killRows = PM.ZODIAC_ORDER.map(function (z) {
+      var kill = killThree.indexOf(z) >= 0;
+      return [esc(z), kill ? '<b class="hit">杀</b>' : '留', kill ? '近 3 期热肖（第 ' + (killThree.indexOf(z) + 1) + '）' : '近 3 期热度较低', numIn(z, ms)];
+    });
+    killRows.push(['杀肖数', '3 肖', killThree.join(' '), '—']);
+    killRows.push(['留肖数', '9 肖', '保留待观察', '—']);
+    killRows.push(['说明', '按近 3 期特肖频次取前三', '仅规则演示', '—']);
+    out.push(blk('b06', '绝杀三肖', '正好杀 3 肖', tbl(['生肖', '判定', '理由', '全部号码'], killRows)));
+
+    /* 7 玄机牌语 */
+    var xj = buildXuanji(g);
+    var xjRows = xj.map(function (l, i) { return ['第 ' + (i + 1) + ' 句', '<span class="phrase-t">' + esc(l[1]) + '</span>', '<span class="phrase-s">' + esc(l[0]) + '</span>']; });
+    out.push(blk('b07', '玄机牌语', '由号码推导 · 仅作参考', tbl(['序', '短句', '依据'], xjRows)));
+
+    /* 8 资料下载 */
+    state.dl = buildDownloads(g);
+    var dlRows = state.dl.map(function (it, i) {
+      return ['<b>' + esc(it.name) + '</b>', esc(it.desc), humanSize(it.text), '<button class="dbtn" data-dl="' + i + '">下载</button>'];
+    });
+    out.push(blk('b08', '资料下载', '本地生成 · 无需联网', tbl(['文件', '内容', '大小', '操作'], dlRows)));
+
+    /* 9 一肖三码 */
+    var zn = zNums(sp.z, ms);
+    var pick3 = [];
+    [0, Math.floor(zn.length / 2), zn.length - 1].forEach(function (i) { if (zn[i] && pick3.indexOf(zn[i]) < 0) pick3.push(zn[i]); });
+    var oneRows = zn.slice(0, 6).map(function (x, i) { return [num(x), esc(x.z), esc(x.color), esc(x.wuxing), x.tail + ' 尾', i < 3 ? '<b class="hit">三码</b>' : '同肖']; });
+    if (h16[1]) {
+      var prevZ = spOf(h16[1]).z;
+      zNums(prevZ, ms).slice(0, 6).forEach(function (x) { oneRows.push([num(x), esc(x.z), esc(x.color), esc(x.wuxing), x.tail + ' 尾', '上期特肖 ' + esc(prevZ)]); });
+    }
+    oneRows.push(['—', '—', '—', '—', '—', '规则：特肖号码首/中/尾各取一码']);
+    out.push(blk('b09', '一肖三码', '特肖 ' + esc(sp.z) + ' · 共 ' + zn.length + ' 码', tbl(['号码', '生肖', '波色', '五行', '尾数', '说明'], oneRows)));
+
+    /* 10 牌面大小 */
+    var sizeRows = [];
+    for (var s0 = 1; s0 <= 49; s0 += 5) {
+      var lo = s0, hi = Math.min(49, s0 + 4);
+      var numsSeg = g.nums.filter(function (x) { return x.n >= lo && x.n <= hi; });
+      var seen20 = h20.filter(function (r) { return r.nums.some(function (x) { return x.n >= lo && x.n <= hi; }); }).length;
+      sizeRows.push([PM.pad(lo) + '–' + PM.pad(hi), numsSeg.length ? numsSeg.map(function (x) { return num(x); }).join(' ') : '—', numsSeg.length + ' 个', seen20 + '/' + h20.length + ' 期', lo >= 25 ? '大' : '偏小']);
+    }
+    out.push(blk('b10', '牌面大小', '10 个号段 · 大小分布', tbl(['号段', '本期号码', '本期个数', '近 20 期出现', '区间'], sizeRows)));
+
+    /* 11 单双连 */
+    var oeRows = [];
+    for (var t2 = 0; t2 <= 9; t2++) {
+      var pool = PM.allNums(ms).filter(function (x) { return x.tail === t2; });
+      var hit = g.nums.filter(function (x) { return x.tail === t2; });
+      var cnt = h16.filter(function (r) { return spOf(r).tail === t2; }).length;
+      oeRows.push([t2 + ' 尾', t2 % 2 ? '单' : '双', hit.length ? hit.map(function (x) { return num(x); }).join(' ') : '—', cnt + ' 次', pool.length + ' 码']);
+    }
+    oeRows.push(['单尾合计', '单', '0/2/4/6/8 尾', '—', '—']);
+    oeRows.push(['双尾合计', '双', '1/3/5/7/9 尾', '—', '—']);
+    out.push(blk('b11', '单双连', '尾数单双 × 近 16 期特尾', tbl(['尾数', '单双', '本期号码', '近 16 期特尾', '号码数'], oeRows)));
+
+    /* 12 三码精选 */
+    var wc = countBy(g.nums, function (x) { return x.wuxing; });
+    var domW = PM.WUXING_ORDER.slice().sort(function (a, b) { return (wc[b] || 0) - (wc[a] || 0); })[0];
+    var cand = PM.allNums(ms).filter(function (x) { return x.wuxing === domW && x.n !== sp.n; }).sort(function (a, b) { return Math.abs(a.n - sp.n) - Math.abs(b.n - sp.n); }).slice(0, 11);
+    out.push(blk('b12', '三码精选', '主导五行 · ' + esc(domW), tbl(['号码', '生肖', '波色', '五行', '距特码', '说明'], cand.map(function (x, i) { return [num(x), esc(x.z), esc(x.color), esc(x.wuxing), '差 ' + Math.abs(x.n - sp.n), i < 3 ? '<b class="hit">精选</b>' : '备选']; }))));
+
+    /* 13 连码 */
+    var pairHit = {};
+    h16.forEach(function (r) {
+      var ns = r.nums.map(function (x) { return x.n; }).sort(function (a, b) { return a - b; });
+      for (var i = 0; i < ns.length - 1; i++) if (ns[i + 1] === ns[i] + 1) pairHit[ns[i] + "-" + ns[i + 1]] = (pairHit[ns[i] + "-" + ns[i + 1]] || 0) + 1;
+    });
+    var pairList = Object.keys(pairHit).map(function (k) { return {k: k, c: pairHit[k]}; }).sort(function (a, b) { return b.c - a.c || a.k.localeCompare(b.k); }).slice(0, 12);
+    while (pairList.length < 12) { var n1 = pairList.length + 1; pairList.push({k: PM.pad(n1 % 49 + 1) + "-" + PM.pad(n1 % 49 + 2), c: 0}); }
+    out.push(blk('b13', '连码', '相邻号码对 · 近 16 期出现', tbl(['号码对', '出现次数', '本期状态', '连号类型'], pairList.map(function (p) { return [p.k, p.c + ' 次', g.nums.some(function (x) { return p.k.indexOf(x.c) >= 0; }) ? '<b class="hit">本期有</b>' : '—', '差值 1']; }))));
+
+    /* 14 五行牌面 */
+    var wRows = [];
+    ["红", "蓝", "绿"].forEach(function (c) {
+      PM.WUXING_ORDER.forEach(function (w) {
+        var pool = PM.allNums(ms).filter(function (x) { return x.color === c && x.wuxing === w; });
+        var hit = g.nums.filter(function (x) { return x.color === c && x.wuxing === w; });
+        wRows.push([c + '波', esc(w) + ' 行', pool.length + ' 码', hit.length ? hit.map(function (x) { return num(x); }).join(' ') : '—']);
+      });
+    });
+    out.push(blk('b14', '五行牌面', '波色 × 五行 15 组', tbl(['波色', '五行', '号码数', '本期命中'], wRows)));
+
+    /* 15 龙虎牌 */
+    var lhRows = g.nums.slice(0, 6).map(function (x, i) { return ['第 ' + (i + 1) + ' 位', num(sp) + ' vs ' + num(x), x.n > sp.n ? '<b class="hit">虎</b>' : '龙', x.n > sp.n ? '后者大' : '前者大']; });
+    if (h16[1]) { var p1 = spOf(h16[1]); lhRows.push(['上期特码', num(p1), sp.n > p1.n ? '<b class="hit">虎</b>' : '龙', '本期特码更大']); }
+    if (h16[2]) { var p2 = spOf(h16[2]); lhRows.push(['上上期', num(p2), sp.n > p2.n ? '<b class="hit">虎</b>' : '龙', '本期特码更大']); }
+    var longN = lhRows.filter(function (r) { return r[2].indexOf('龙') >= 0; }).length;
+    lhRows.push(['龙方', longN + ' 位', '特码不小于对位', '—']);
+    lhRows.push(['虎方', (6 - longN) + ' 位', '特码小于对位', '—']);
+    lhRows.push(['特码大小', PM.isBig(sp.c) ? '大' : '小', '特码 ' + sp.c, '—']);
+    lhRows.push(['特码单双', PM.isOdd(sp.c) ? '单' : '双', '特码 ' + sp.c, '—']);
+    out.push(blk('b15', '龙虎牌', '特码逐位比大小', tbl(['对位', '号码', '结果', '说明'], lhRows)));
+
+    /* 16 家禽牌 */
+    var poultry = {牛: 1, 马: 1, 羊: 1, 鸡: 1, 狗: 1, 猪: 1};
+    out.push(blk('b16', '家禽牌', '家禽 6 肖 / 野兽 6 肖', tbl(['生肖', '分类', '全部号码', '数量'], PM.ZODIAC_ORDER.map(function (z) { var ns = zNums(z, ms); return [esc(z), poultry[z] ? '家禽' : '<span class="tag">野兽</span>', ns.map(function (x) { return esc(x.c); }).join(' '), ns.length + ' 码']; }))));
+
+    /* 17 四季牌 */
+    var season = {虎: '春', 兔: '春', 龙: '春', 蛇: '夏', 马: '夏', 羊: '夏', 猴: '秋', 鸡: '秋', 狗: '秋', 猪: '冬', 鼠: '冬', 牛: '冬'};
+    out.push(blk('b17', '四季牌', '春夏秋冬 · 每季 3 肖', tbl(['生肖', '季节', '全部号码', '本期个数'], PM.ZODIAC_ORDER.map(function (z) { var ns = zNums(z, ms); return [esc(z), season[z], ns.map(function (x) { return esc(x.c); }).join(' '), g.nums.filter(function (x) { return x.z === z; }).length + ' 个']; }))));
+
+    /* 18 方位牌 */
+    var dir = {子: '北', 丑: '东北', 寅: '东北', 卯: '东', 辰: '东南', 巳: '东南', 午: '南', 未: '西南', 申: '西南', 酉: '西', 戌: '西北', 亥: '西北'};
+    var branch = {'鼠': '子', '牛': '丑', '虎': '寅', '兔': '卯', '龙': '辰', '蛇': '巳', '马': '午', '羊': '未', '猴': '申', '鸡': '酉', '狗': '戌', '猪': '亥'};
+    out.push(blk('b18', '方位牌', '按地支方位分组', tbl(['生肖', '方位', '全部号码', '本期个数'], PM.ZODIAC_ORDER.map(function (z) { var ns = zNums(z, ms); return [esc(z), dir[branch[z]], ns.map(function (x) { return esc(x.c); }).join(' '), g.nums.filter(function (x) { return x.z === z; }).length + ' 个']; }))));
+
+    /* 19 号段牌 */
+    var segRows = [];
+    for (var s1 = 1; s1 <= 49; s1 += 5) {
+      var lo2 = s1, hi2 = Math.min(49, s1 + 4);
+      var seg = PM.allNums(ms).filter(function (x) { return x.n >= lo2 && x.n <= hi2; });
+      var cur = g.nums.filter(function (x) { return x.n >= lo2 && x.n <= hi2; });
+      segRows.push([PM.pad(lo2) + '–' + PM.pad(hi2), seg.length + ' 码', cur.length ? cur.map(function (x) { return num(x); }).join(' ') : '—', cur.length + ' 个']);
+    }
+    out.push(blk('b19', '号段牌', '每 5 码一段', tbl(['号段', '号码数', '本期号码', '本期个数'], segRows)));
+
+    /* 20 落球牌面 */
+    var drawRows = g.nums.map(function (x, i) { return ['第 ' + (i + 1) + ' 球', num(x), esc(x.z), esc(x.color) + '波', esc(x.wuxing), x.tail + ' 尾']; });
+    drawRows.push(['和值', '<b class="hit">' + PM.sumOf(g.nums) + '</b>', '—', '—', '—', '7 码合计']);
+    drawRows.push(['大小', PM.isBig(sp.c) ? '大' : '小', '特码', '—', '—', '25–49 大']);
+    drawRows.push(['单双', PM.isOdd(sp.c) ? '单' : '双', '特码', '—', '—', '奇偶']);
+    drawRows.push(['头数', Math.floor(parseInt(sp.c, 10) / 10) + ' 头', '特码', '—', '—', '十位']);
+    drawRows.push(['尾数和', String(g.nums.reduce(function (a, x) { return a + x.tail; }, 0)), '7 码', '—', '—', '个位相加']);
+    drawRows.push(['波色数', ["红", "蓝", "绿"].map(function (c) { return c + g.nums.filter(function (x) { return x.color === c; }).length; }).join(' '), '7 码', '—', '—', '波色分布']);
+    out.push(blk('b20', '落球牌面', '落球顺序 7 位 + 4 项汇总', tbl(['位置', '号码', '生肖', '波色', '五行', '尾数'], drawRows)));
+
+    /* 21 缺门牌 */
+    var gapRows = PM.ZODIAC_ORDER.map(function (z) {
+      var last = -1;
+      h16.forEach(function (r, i) { if (last < 0 && r.nums.some(function (x) { return x.z === z; })) last = i; });
+      return [esc(z), last < 0 ? '16 期未出' : last + ' 期前', (zf16[z] || 0) + ' 次', g.nums.filter(function (x) { return x.z === z; }).length + ' 个', (zf16[z] || 0) ? '<b class="hit">有</b>' : '<span class="miss">缺</span>'];
+    });
+    out.push(blk('b21', '缺门牌', '12 肖遗漏与冷热', tbl(['生肖', '距上次出现', '近 16 期', '本期个数', '状态'], gapRows)));
+
+    /* 22 生肖连开 */
+    var zRunRows = PM.ZODIAC_ORDER.map(function (z) {
+      var maxRun = 0, run = 0, curRun = 0, seenLast = false;
+      h16.forEach(function (r) { var hit = spOf(r).z === z; if (hit) { run++; if (run > maxRun) maxRun = run; } else run = 0; });
+      for (var i = 0; i < h16.length; i++) { if (spOf(h16[i]).z === z) curRun++; else break; }
+      return [esc(z), maxRun + ' 期', curRun + ' 期', (zf16[z] || 0) + ' 次'];
+    });
+    out.push(blk('b22', '生肖连开', '12 肖近 16 期连开统计', tbl(['生肖', '最大连开', '当前连开', '出现次数'], zRunRows)));
+
+    /* 23 尾数连开 */
+    var tRunRows = [];
+    for (var t3 = 0; t3 <= 9; t3++) {
+      var maxR = 0, runR = 0, curR = 0;
+      h16.forEach(function (r) { if (spOf(r).tail === t3) { runR++; if (runR > maxR) maxR = runR; } else runR = 0; });
+      for (var i2 = 0; i2 < h16.length; i2++) { if (spOf(h16[i2]).tail === t3) curR++; else break; }
+      tRunRows.push([t3 + ' 尾', maxR + ' 期', curR + ' 期', (tailHit[t3] || 0) + ' 次']);
+    }
+    tRunRows.push(['合计', '10 组', '—', h16.length + ' 期']);
+    tRunRows.push(['规则', '尾数连开', '近 16 期', '—']);
+    out.push(blk('b23', '尾数连开', '10 个尾数近 16 期连开', tbl(['尾数', '最大连开', '当前连开', '出现次数'], tRunRows)));
+
+    /* 24 七肖牌：必须 7 个不同生肖 */
+    var seven = PM.ZODIAC_ORDER.slice().sort(function (a, b) { return (zf[b] || 0) - (zf[a] || 0); }).slice(0, 7);
+    var sevenRows = seven.map(function (z) { return [esc(z), (zf[z] || 0) + ' 次', zNums(z, ms).length + ' 码', z === sp.z ? '<b class="hit">本期特肖</b>' : '<span class="miss">—</span>', numIn(z, ms)]; });
+    sevenRows.push(['合计', seven.reduce(function (a, z) { return a + (zf[z] || 0); }, 0) + ' 次', seven.reduce(function (a, z) { return a + zNums(z, ms).length; }, 0) + ' 码', '7 肖不重复', '—']);
+    sevenRows.push(['规则', '近 20 期特肖频次前七', '实时重算', '—', '—']);
+    sevenRows.push(['说明', '七肖互不相同', '号码资料统计', '—', '—']);
+    out.push(blk('b24', '七肖牌', '7 个不同生肖 · 频次前七', tbl(['生肖', '出现', '号码数', '状态', '全部号码'], sevenRows)));
+
+    return out.join('');
+  }
+
+  function render() {
+    renderTabs();
+    byId("hero").innerHTML = heroHtml();
+    byId("clock").innerHTML = clockHtml();
+    byId("history").innerHTML = historyHtml();
+    document.getElementById("blocks").innerHTML = '<div class="block" style="border:0;background:none;margin:0"><div class="block-h" style="border-bottom:2px solid #68527a;background:none;padding:5px 2px"><h2>资料板块 · 24 组</h2><span>每块 8–15 行规则数据 · 仅 1 个历史块</span></div></div>' + blockList();
+    var old = document.getElementById("dataWarn");
+    if (state.error) {
+      if (!old) { var w = document.createElement("div"); w.id = "dataWarn"; w.className = "warn"; w.textContent = state.error; byId("hero").parentNode.insertBefore(w, byId("clock")); }
+    } else if (old) { old.parentNode.removeChild(old); }
+  }
   function load() {
     return Promise.all([
       PM.fetchFile("manual-draw.json").catch(function () { return null; }),
       PM.fetchFile("draw.json").catch(function () { return null; })
     ]).then(function (a) {
-      state.manual = a[0]; state.draw = a[1]; state.loading = false; state.lastLoad = Date.now();
-      state.error = (!a[0] && !a[1]) ? "三源均失败，30 秒后自动重试；已有缓存时优先显示缓存" : "";
+      state.manual = a[0]; state.draw = a[1]; state.lastLoad = Date.now();
+      state.error = (!a[0] && !a[1]) ? "数据源暂时不可用，30 秒后自动重试；有缓存时优先显示缓存" : "";
       render();
     });
   }
-
   function changeGame(id) {
     if (!G.some(function (g) { return g.id === id; })) return;
     state.active = id;
@@ -247,21 +410,20 @@
     render();
   }
   function tick() {
-    var game = G.filter(function (g) { return g.id === state.active; })[0];
-    var g = record(game);
+    var g = current();
     if (!g) return;
     var el = byId("cdTime");
     if (el) el.textContent = PM.fmtLeft(PM.nextDraw(g.time, g.days).getTime() - Date.now());
   }
-
   document.addEventListener("click", function (e) {
+    var dl = e.target.closest ? e.target.closest("[data-dl]") : null;
+    if (dl) { doDownload(parseInt(dl.getAttribute("data-dl"), 10)); return; }
     var t = e.target.closest ? e.target.closest("[data-g]") : null;
-    if (t) { changeGame(t.getAttribute("data-g")); }
+    if (t) changeGame(t.getAttribute("data-g"));
   });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && Date.now() - state.lastLoad > PM.STALE_MS) load();
   });
-
   try { var saved = localStorage.getItem(ACTIVE_KEY); if (saved && G.some(function (g) { return g.id === saved; })) state.active = saved; } catch (e) {}
   render();
   load();

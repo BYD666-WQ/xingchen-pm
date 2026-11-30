@@ -82,6 +82,22 @@
     (nums || []).forEach(function (x) { var a = attrs(x, ms); if (a) out.push(a); });
     return out;
   }
+  function allNums(ms) {
+    var out = [];
+    for (var n = 1; n <= 49; n++) out.push(attrs({c: pad(n)}, ms));
+    return out;
+  }
+  function numsByZodiac(z, ms) {
+    return allNums(ms).filter(function (x) { return x.z === z; });
+  }
+  /* 当期 + 历史，按时间倒序，只保留有效 7 码记录 */
+  function rows(g, n) {
+    var out = [];
+    [g].concat((g && g.history) || []).forEach(function (r) {
+      if (r && r.nums && r.nums.length >= 7) out.push(r);
+    });
+    return out.slice(0, n || 12);
+  }
   function specialOf(nums) {
     var ns = nums || [];
     return ns.length ? ns[ns.length - 1] : null;
@@ -227,7 +243,7 @@
     GAMES: GAMES, BASES: BASES, CACHE_PREFIX: CACHE_PREFIX, STALE_MS: STALE_MS,
     pad: pad, esc: esc, dateOf: dateOf, shortIssue: shortIssue,
     zodiacOf: zodiacOf, wuxingOf: wuxingOf, colorOf: colorOf, colorClass: colorClass,
-    attrs: attrs, norm: norm, specialOf: specialOf, sumOf: sumOf, isBig: isBig, isOdd: isOdd,
+    attrs: attrs, norm: norm, allNums: allNums, numsByZodiac: numsByZodiac, rows: rows, specialOf: specialOf, sumOf: sumOf, isBig: isBig, isOdd: isOdd,
     nextDraw: nextDraw, lastDraw: lastDraw, fmtLeft: fmtLeft, fmtClock: fmtClock, fmtDate: fmtDate,
     fetchFile: fetchFile, manualGame: manualGame, drawGame: drawGame, gameFrom: gameFrom,
     WUXING_ORDER: WUXING_ORDER, ZODIAC_ORDER: ZODIAC_ORDER, RED: RED, BLUE: BLUE, NAYIN: NAYIN
