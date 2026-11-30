@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图库 · 玄机彩图 · 牌面</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#f2e8d8;color:#32281f;font:15px/1.55 Georgia,"Songti SC","STSong",serif}
+.app{max-width:500px;margin:0 auto;padding:14px 15px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:2px solid #98322d}
+.brand{display:flex;align-items:center;gap:8px}.logo{width:36px;height:36px;border:1px solid #98322d;border-radius:50%;color:#98322d;display:grid;place-items:center;font:900 16px/1 Georgia,serif}
+.brand b{font:900 21px/1 "Songti SC",serif;letter-spacing:.08em}.brand small{display:block;margin-top:3px;font:700 9px/1 "Courier New",monospace;color:#7c6b59;letter-spacing:.1em}
+.back{font:700 11px/1 "Courier New",monospace;color:#98322d;text-decoration:none}
+h1{font:900 22px/1.2 "Songti SC",serif;margin:16px 0 4px}.sub{font:700 11px/1.5 "Courier New",monospace;color:#7c6b59;margin-bottom:10px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-left:1px solid #cdb79c;border-top:1px solid #cdb79c}
+.gcard{border-right:1px solid #cdb79c;border-bottom:1px solid #cdb79c;padding:7px 4px 6px;text-align:center;min-width:0}
+.gcard svg{display:block;margin:0 auto 4px}
+.gcard b{display:block;font:900 14px/1.3 "Songti SC",serif}
+.gcard span{display:block;margin-top:2px;font:700 9px/1.3 "Courier New",monospace;color:#7c6b59}
+.note{margin-top:14px;font:700 10px/1.7 "Courier New",monospace;color:#7c6b59;text-align:center}
+</style></head><body><div class="app">
+<div class="top"><div class="brand"><span class="logo">牌</span><span><b>牌面</b><small>PM · 玄机彩图</small></span></div><a class="back" href="index.html">‹ 返回首页</a></div>
+<h1>图库 · 玄机彩图</h1><div class="sub">12 张自绘 SVG · 不引外部图片</div>
+<div class="gal" id="gal"></div>
+<div class="note">彩图由生肖与号码表自绘生成 · 仅供查阅，不构成投注建议</div>
+</div>
+<script src="assets/data.js"></script>
+<script>(function(){var PM=window.PM;var ZO=["马","蛇","龙","兔","虎","牛","鼠","猪","狗","鸡","猴","羊"];
+var all=PM.allNums(0);var html=ZO.map(function(z){var ns=all.filter(function(x){return x.z===z;});var rep=ns[0]||{c:"01",color:"红",wuxing:"水"};
+return '<div class="gcard">'+svg(z,rep.c,rep.wuxing,rep.color)+'<b>'+z+'</b><span>'+rep.c+' · '+rep.color+'波 · '+rep.wuxing+'行</span></div>';}).join('');document.getElementById('gal').innerHTML=html;})();
+function svg(z,num,wx,color){var hex=color==="红"?"#c53a3d":(color==="蓝"?"#31658f":"#2f7a56");return '<svg width="96" height="72" viewBox="0 0 96 72" role="img" aria-label="'+z+'玄机彩图"><rect x="1" y="1" width="94" height="70" fill="#fffaf0" stroke="#cdb79c"/><rect x="1" y="1" width="94" height="10" fill="'+hex+'"/><text x="48" y="36" font-size="24" text-anchor="middle" font-weight="900" fill="'+hex+'" font-family="Songti SC,serif">'+z+'</text><text x="48" y="53" font-size="13" text-anchor="middle" font-weight="900" fill="#98322d" font-family="Courier New,monospace">'+num+'</text><text x="48" y="65" font-size="9" text-anchor="middle" font-weight="700" fill="#7c6b59">'+wx+'</text></svg>';}</script>
+</body></html>

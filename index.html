@@ -14,13 +14,13 @@
   <section id="hero"></section>
   <div class="sec"><h2>今日主推</h2><span>5 块短平快 · 只用往期数据算</span></div>
   <div id="main"></div>
-  <div class="sec" id="gallerySec"><h2>图库 · 玄机彩图</h2><span>6 张 · 自绘 SVG</span></div>
+  <div class="sec" id="gallerySec"><h2>图库入口</h2><span>3 张缩略图 · 查看全部</span></div>
   <div id="gallery"></div>
   <div class="sec" id="archiveSec"><h2>全年资料目录</h2><span>2026 · 按月索引</span></div>
   <div id="archive"></div>
   <div class="sec" id="battleSec"><h2>战报 · 回填</h2><span>真实开奖回填 · 准 / 错</span></div>
   <div id="battle"></div>
-  <div class="sec" id="downloadsSec"><h2>资料下载</h2><span>9 个真实文件 · 页尾</span></div>
+  <div class="sec" id="downloadsSec"><h2>资料下载</h2><span>独立下载页 · 9 个真实文件</span></div>
   <div id="downloads"></div>
 </main>
 <div class="note" id="about"><b>牌面 · 开奖资料站</b>　pm.789012.com<br>数据来源：789012.com 公开开奖数据（主站 → GitHub raw 双源兜底）· 只读不写入<br>每块按期记录：推荐只用该期之前的数据计算，开奖后回填并判准/错；开奖号码格式「正码 ×6 + 特码」<br>仅供查阅，不构成投注建议</div>
@@ -189,6 +189,14 @@
     ];
   }
 
+  /* 本站板块顺序（不照 schema 的 homepageOrder）：前 5 块 = 单数双数/四不像/成语平特/生肖对冲/重号 */
+  var ORDER = ["parity", "fourUnlike", "idiom", "u7", "u9", "killZodiac", "oneZodiac", "u1", "u4", "sixZodiac", "u3", "size", "u8", "heads", "u5", "u2", "killTable", "u6"];
+  function orderedDefs() {
+    var all = defsMain().concat(defsBattle()), map = {};
+    all.forEach(function (d) { map[d.id] = d; });
+    return ORDER.map(function (id) { return map[id]; }).filter(Boolean);
+  }
+
   function recRow(issue, name, text, actual, ok) {
     var res = actual ? (esc(actual.z) + esc(actual.c)) : "？00";
     var cls = ok === null ? "pend" : (ok ? "hit" : "miss");
@@ -227,11 +235,11 @@
       '<text x="43" y="59" font-size="8" text-anchor="middle" font-weight="700" fill="#7c6b59">' + esc(wuxingName) + '</text></svg>';
   }
   function galleryHtml(g, ms) {
-    var zs = ZO.slice(0, 6); /* 4–6 张：取前 6 肖做玄机彩图 */
-    return '<div class="gal">' + zs.map(function (z) {
+    var zs = ZO.slice(0, 3); /* 首页只放入口：3 张缩略图 + 查看全部 */
+    return '<div class="gentry">' + zs.map(function (z) {
       var ns = zNums(z, ms), rep = ns.filter(function (x) { return g.nums.some(function (y) { return y.n === x.n; }); })[0] || ns[0];
       return '<div class="gcard">' + posterSvg(z, rep ? rep.c : "", rep ? rep.wuxing : "", z === g.special.z ? "#98322d" : "#7c6b59") + '<b>' + esc(z) + '</b><span>' + (rep ? esc(rep.c) + " · " + esc(rep.color) + "波" : "—") + '</span></div>';
-    }).join('') + '</div>';
+    }).join('') + '<a class="gmore" href="gallery.html"><b>图库</b><span>12 张玄机彩图 ›</span></a></div>';
   }
   function archiveHtml() {
     var months = [];
@@ -316,14 +324,12 @@
     byId("hero").innerHTML = heroHtml();
     var g = current(), rows = g && g.ready ? hist(16) : [];
     if (g && g.ready) {
-      byId("main").innerHTML = defsMain().map(function (d) { return recBlock(d, rows, g.nextIssue); }).join('');
+      var ordered = orderedDefs(), rows16 = rows;
+      byId("main").innerHTML = ordered.slice(0, 5).map(function (d) { return recBlock(d, rows16, g.nextIssue); }).join('');
       byId("gallery").innerHTML = galleryHtml(g, g.date || Date.now());
       byId("archive").innerHTML = archiveHtml();
-      byId("battle").innerHTML = battleHtml(g, rows);
-      state.dl = buildDownloads(g, rows);
-      byId("downloads").innerHTML = '<div class="dl">' + state.dl.map(function (it, i) {
-        return '<div class="drow"><span><b>' + esc(it.name) + '</b><br>' + esc(it.desc) + ' · ' + humanSize(it.text) + '</span><button class="dbtn" data-dl="' + i + '">下载</button></div>';
-      }).join('') + '</div>';
+      byId("battle").innerHTML = ordered.slice(5).map(function (d) { return recBlock(d, rows16, g.nextIssue); }).join('');
+      byId("downloads").innerHTML = '<a class="dlentry" href="downloads.html"><b>资料下载</b><span>9 个真实文件 · 进入下载页 ›</span></a>';
     } else {
       byId("main").innerHTML = ''; byId("gallery").innerHTML = ''; byId("archive").innerHTML = ''; byId("battle").innerHTML = ''; byId("downloads").innerHTML = '';
     }

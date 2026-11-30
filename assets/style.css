@@ -92,3 +92,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .arow{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px dotted #cdb79c;font:700 12px/1.4 "Courier New",monospace;color:#7c6b59}
 .arow b{color:#32281f;font:700 13px/1.4 "Courier New",monospace}
 .arow a{color:#98322d}
+.block{position:relative}
+.block:before,.block:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#f2e8d8;border:1px solid #cdb79c;top:50%;transform:translateY(-50%)}
+.block:before{left:-8px}.block:after{right:-8px}
+.gentry{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #cdb79c}
+.gentry .gcard{border-right:1px solid #cdb79c;border-bottom:0;padding:6px 4px;text-align:center;min-width:0}
+.gentry .gmore{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-left:0;padding:6px 4px;text-decoration:none;color:inherit;background:#fffaf0}
+.gentry .gmore b{font:900 15px/1.2 "Songti SC",serif;color:#98322d}
+.gentry .gmore span{font:700 10px/1.3 "Courier New",monospace;color:#7c6b59}
+.dlentry{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #cdb79c;background:#fffaf0;padding:11px 12px;text-decoration:none;color:inherit}
+.dlentry b{font:900 16px/1.2 "Songti SC",serif;color:#32281f}
+.dlentry span{font:700 11px/1.4 "Courier New",monospace;color:#7c6b59}

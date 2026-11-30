@@ -1,0 +1,4 @@
+主站数据：https://789012.com/data/manual-draw.json
+主站数据：https://789012.com/data/draw.json
+备用源：https://raw.githubusercontent.com/BYD666-WQ/xingchen-caixun/gh-pages/data/
+说明：只读抓取，本页不写入任何主站数据。
