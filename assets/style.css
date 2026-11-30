@@ -3,7 +3,7 @@ html,body{margin:0;padding:0}
 body{background:#f2e8d8;color:#32281f;font-family:Georgia,"Songti SC","STSong",serif;font-size:15px;line-height:1.55;overflow-x:hidden}
 a{text-decoration:none;color:inherit}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.app{width:100%;max-width:500px;margin:0 auto;padding:0 15px 84px}
+.app{width:100%;max-width:500px;margin:0 auto;padding:0 6px 84px;overflow:hidden}
 .top{padding:13px 0 6px;display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;align-items:center;gap:8px}
 .logo{width:38px;height:38px;border:1px solid #98322d;border-radius:50%;color:#98322d;display:grid;place-items:center;font:900 17px/1 Georgia,serif;flex:0 0 38px}
@@ -29,14 +29,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .th b em{font:700 11px/1 "Songti SC",serif;color:#7c6b59;font-style:normal;margin-left:3px}
 .th p{margin:0;text-align:right;font:700 10px/1.6 "Courier New",monospace;color:#7c6b59;white-space:nowrap}
 .th p b{font:800 12px/1.4 Arial;color:#32281f}
-.balls{display:flex;justify-content:space-between;gap:1px;margin:13px 0 9px}.plus{display:inline-block;font:900 16px/1 Arial;color:#c9a227;margin:9px 1px 0;flex:none}
-.bw{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0}
-.b{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;border:1px solid #98322d;background:transparent;color:#98322d;font:900 24px/1 "Courier New",monospace}
-.b.b{background:transparent;border-color:#35647e;color:#2f5b73}
-.b.g{border-color:#3e6e51;color:#375f47}
-.b.special{background:#98322d;color:#fffaf0}
-.z{font:700 10px/1 "Songti SC",serif;color:#7c6b59;white-space:nowrap}
-.tf{display:flex;justify-content:space-between;gap:6px;border-top:1px dashed #cdb79c;padding-top:8px;font:700 10px/1.4 "Courier New",monospace;color:#7c6b59}
+.balls{display:flex;justify-content:center;align-items:flex-start;gap:4px;margin:13px 0 9px}.plus{display:inline-block;font:900 16px/1 Arial;color:#c9a227;margin:9px 1px 0;flex:none}
+.bw{display:flex;flex-direction:column;align-items:center;gap:3px;width:44px;flex:0 0 44px;text-align:center}
+.b{width:42px;height:42px;border-radius:4px;display:grid;place-items:center;border:3px solid #2b1a12;color:#fff;font:900 18px/1 "Courier New",monospace;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.b.b{background:#2f6b96;border-color:#17384f}
+.b.g{background:#2f7a56;border-color:#1b4c34}
+.b.special{background:#c0392b;border-color:#7a1f18;box-shadow:0 0 0 3px #f0cdc4}
+.z{font:900 13px/1.1 "Songti SC",serif;color:#2b1a12;white-space:nowrap;text-align:center;width:100%}
+.tf{display:flex;justify-content:space-between;gap:6px;border-top:2px dashed #cdb79c;padding-top:8px;font:700 10px/1.4 "Courier New",monospace;color:#7c6b59}
 .tf b{color:#98322d}
 .cd{background:#98322d;color:#fffaf0;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;position:relative}
 .cd:before,.cd:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#f2e8d8;border:1px solid #cdb79c;top:50%;transform:translateY(-50%)}
@@ -47,11 +47,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .sec{display:flex;justify-content:space-between;align-items:flex-end;margin:15px 1px 6px}
 .sec h2{margin:0;font:900 20px/1.2 "Songti SC",serif;letter-spacing:.06em}
 .sec span{font:700 10px/1 "Courier New",monospace;color:#7c6b59}
-.block{background:#fffaf0;border:1px solid #cdb79c;margin:0 0 4px;position:relative}
+.block{background:#fffaf0;border:2px solid #b9a184;margin:0 0 4px;position:relative}
 .bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 10px;border-bottom:1px dashed #cdb79c}
-.bh h3{margin:0;font:900 20px/1.25 "Songti SC",serif;letter-spacing:.04em;color:#32281f}
-.bh span{font:700 10px/1.3 "Courier New",monospace;color:#7c6b59;text-align:right}
-.rec{padding:5px 10px;border-bottom:1px dotted #ddc9ae;font:700 15px/1.55 "Courier New",monospace;color:#32281f;word-break:break-word}
+.bh h3{margin:0;font:900 20px/1.25 "Songti SC",serif;letter-spacing:.04em;color:#8d2a22}
+.bh span{font:800 12px/1.3 "Courier New",monospace;color:#8a5a3a;text-align:right}
+.rec{padding:6px 10px;border-bottom:2px dashed #d3b892;font:700 15px/1.55 "Courier New",monospace;color:#32281f;word-break:break-word}
 .rec .line{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
 .rec .txt{flex:1;min-width:0}
 .rec .badge{flex:0 0 auto;font:900 12px/1.5 "Courier New",monospace;padding:0 5px;border:1px solid currentColor;margin-top:1px}
@@ -64,9 +64,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .rec:last-child{border-bottom:0}
 .rec:last-child{border-bottom:0}
 .rec b.i{color:#98322d;font-weight:900}
-.rec .rn{font:900 15px/1.4 "Songti SC",serif;color:#32281f;margin:0 3px}
+.rec .rn{font:900 15px/1.4 "Songti SC",serif;color:#1f5c8a;margin:0 3px}
 .rec .pick{color:#98322d;font-weight:900;border-bottom:1px solid #e7cdbd}
-.rec .res{font-weight:900;color:#32281f}
+.rec .res{font-weight:900;color:#7a1f18}
 
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-left:1px solid #cdb79c;border-top:1px solid #cdb79c}
 .gcard{border-right:1px solid #cdb79c;border-bottom:1px solid #cdb79c;padding:7px 5px 6px;text-align:center;min-width:0}
@@ -78,16 +78,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .drow b{color:#32281f;font:700 13px/1.4 "Courier New",monospace}
 .dbtn{border:1px solid #98322d;color:#98322d;background:#fffaf0;font:800 12px/1.6 "Courier New",monospace;padding:0 8px}
 .rows{border-top:1px solid #32281f}
-.hrow{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px dotted #cdb79c;font:700 11px/1.4 "Courier New",monospace;color:#7c6b59}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:2px dotted #cdb79c;font:700 11px/1.4 "Courier New",monospace;color:#7c6b59}
 .hrow b{color:#32281f}
 .note{text-align:center;font:700 9px/1.6 "Courier New",monospace;color:#7c6b59;margin:12px 0 0}
-.nav{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,500px);height:68px;background:#fffaf0;border-top:1px solid #cdb79c;display:grid;grid-template-columns:repeat(5,1fr)}
-.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#7c6b59;font:700 10px/1 "Songti SC",serif;min-height:44px}
+.nav{position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0 auto;width:auto;max-width:500px;height:64px;background:#fffaf0;border-top:2px solid #98322d;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#7c6b59;font:700 10px/1 "Songti SC",serif;min-height:44px}
 .nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5}
 .nav a.on{color:#98322d}
 .warn{border:1px dashed #98322d;color:#98322d;padding:6px 10px;font:700 12px/1.5 "Courier New",monospace;margin:8px 0}
 @media(max-width:360px){.app{padding-left:12px;padding-right:12px}.rec{font-size:14px}.b{width:32px;height:32px}}
-.plus{font:900 16px/1 "Courier New",monospace;color:#98322d;align-self:center;padding:0 2px;flex:0 0 auto}
+.plus{font:900 15px/1 "Courier New",monospace;color:#98322d;align-self:center;padding:0;flex:0 0 auto}
 .arch{border-top:1px solid #32281f}
 .arow{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px dotted #cdb79c;font:700 12px/1.4 "Courier New",monospace;color:#7c6b59}
 .arow b{color:#32281f;font:700 13px/1.4 "Courier New",monospace}
@@ -103,3 +103,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .dlentry{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #cdb79c;background:#fffaf0;padding:11px 12px;text-decoration:none;color:inherit}
 .dlentry b{font:900 16px/1.2 "Songti SC",serif;color:#32281f}
 .dlentry span{font:700 11px/1.4 "Courier New",monospace;color:#7c6b59}
+.b.r{background:#c0392b;border-color:#7a1f18}
+.topnav{display:flex;border:2px solid #98322d;margin:4px 0 6px}
+.topnav a{flex:1;text-align:center;padding:8px 0;font:800 13px/1.2 "Songti SC",serif;color:#8d2a22;border-right:2px solid #98322d;text-decoration:none}
+.topnav a:last-child{border-right:0}
+.topnav a.on{background:#98322d;color:#fffaf0}

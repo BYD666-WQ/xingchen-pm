@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>历史开奖 · 牌面</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2398322d'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Georgia,serif' font-weight='900' text-anchor='middle' fill='%23fffaf0'%3E%E7%89%8C%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#f2e8d8;color:#32281f;font:15px/1.55 Georgia,"Songti SC","STSong",serif}
+.app{max-width:500px;margin:0 auto;padding:12px 6px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 10px;border-bottom:2px solid #98322d}
+.brand{display:flex;align-items:center;gap:8px}.logo{width:38px;height:38px;border:2px solid #98322d;border-radius:50%;color:#98322d;display:grid;place-items:center;font:900 17px/1 Georgia,serif}
+.brand b{font:900 21px/1 "Songti SC",serif;letter-spacing:.08em}.brand small{display:block;margin-top:3px;font:700 9px/1 "Courier New",monospace;color:#7c6b59;letter-spacing:.1em}
+.back{font:700 12px/1 "Courier New",monospace;color:#98322d;text-decoration:none}
+h1{font:900 22px/1.2 "Songti SC",serif;margin:14px 2px 8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 8px}
+.tab{height:40px;border:2px solid #cdb79c;border-radius:0;background:#fffaf0;color:#32281f;font:800 15px/1 "Songti SC",serif}
+.tab+.tab{border-left:0}.tab.on{background:#98322d;border-color:#98322d;color:#fffaf0}
+.hrow{display:flex;align-items:center;gap:8px;background:#fffaf0;border:2px solid #b9a184;border-radius:0;margin:0 0 4px;padding:7px 8px}
+.hmeta{flex:0 0 62px;font:700 11px/1.4 "Courier New",monospace;color:#7c6b59;text-align:center}
+.hmeta b{display:block;font:900 14px/1.2 "Courier New",monospace;color:#98322d}
+.hballs{flex:1;display:flex;justify-content:center;align-items:flex-start;gap:3px;min-width:0}
+.hbw{display:flex;flex-direction:column;align-items:center;gap:2px;width:42px;flex:0 0 42px;text-align:center}
+.hb{width:38px;height:38px;border-radius:4px;display:grid;place-items:center;color:#fff;font:900 16px/1 "Courier New",monospace;border:3px solid #2b1a12}
+.hb.r{background:#c0392b;border-color:#7a1f18}.hb.b{background:#2f6b96;border-color:#1c425e}.hb.g{background:#2f7a56;border-color:#1b4c34}
+.hb.special{background:#c0392b;border-color:#7a1f18;box-shadow:0 0 0 2px #f0cdc4}
+.hz{font:900 13px/1.1 "Songti SC",serif;color:#3a2a1f;text-align:center}
+.plus{font:900 15px/1 "Courier New",monospace;color:#98322d;align-self:flex-start;margin-top:8px}
+.empty{padding:20px;text-align:center;font:700 12px/1.6 "Courier New",monospace;color:#7c6b59}
+.note{text-align:center;font:700 10px/1.6 "Courier New",monospace;color:#7c6b59;margin-top:12px}
+</style></head><body><div class="app">
+<div class="top"><div class="brand"><span class="logo">牌</span><span><b>牌面</b><small>PM · 历史开奖</small></span></div><a class="back" href="index.html">‹ 返回首页</a></div>
+<h1 id="title">历史开奖</h1>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div class="note">近 20 期 · 开奖号码：正码 ×6 + 特码（球下标注生肖）· 只读不写入</div>
+</div>
+<script src="assets/data.js"></script>
+<script>(function(){
+  var PM = window.PM, G = PM.GAMES;
+  var KEY = "pm-hist-active";
+  var state = {manual:null, draw:null, active:"newhk", error:""};
+  function esc(s){return PM.esc(s);}
+  function byId(id){return document.getElementById(id);}
+  function col(c){return PM.colorClass(c);}
+  function ball(x, special){
+    return '<div class="hbw"><span class="hb ' + col(x.color) + (special?' special':'') + '">' + esc(x.c) + '</span><span class="hz">' + esc(x.z) + '</span></div>';
+  }
+  function renderTabs(){
+    byId("tabs").innerHTML = G.map(function(g){
+      return '<button class="tab ' + (state.active===g.id?'on':'') + '" data-g="' + g.id + '">' + g.name + '</button>';
+    }).join('');
+  }
+  function row(r){
+    var ns = r.nums;
+    var balls = ns.slice(0,6).map(function(x){return ball(x,false);}).join('') + '<span class="plus">+</span>' + (ns[6]?ball(ns[6],true):'');
+    var date = r.date ? PM.fmtDate(r.date) : '';
+    return '<div class="hrow"><div class="hmeta"><b>' + esc(PM.shortIssue(r.issue)) + ' 期</b><span>' + esc(date) + '</span></div><div class="hballs">' + balls + '</div></div>';
+  }
+  function render(){
+    renderTabs();
+    var game = G.filter(function(g){return g.id===state.active;})[0];
+    var rec = PM.gameFrom(state, game, Date.now());
+    if(!rec || !rec.ready){ byId("list").innerHTML = '<div class="empty">开奖数据读取中…</div>'; return; }
+    var rows = PM.rows(rec, 20);
+    byId("title").textContent = "历史开奖 · " + game.name;
+    byId("list").innerHTML = rows.map(row).join('');
+  }
+  function load(){
+    Promise.all([
+      PM.fetchFile("manual-draw.json").catch(function(){return null;}),
+      PM.fetchFile("draw.json").catch(function(){return null;})
+    ]).then(function(a){ state.manual=a[0]; state.draw=a[1]; render(); });
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-g]") : null;
+    if(t){ state.active = t.getAttribute("data-g"); try{localStorage.setItem(KEY,state.active);}catch(e){} render(); }
+  });
+  try{ var s = localStorage.getItem(KEY); if(s && G.some(function(g){return g.id===s;})) state.active=s; }catch(e){}
+  render(); load();
+})();</script>
+</body></html>
