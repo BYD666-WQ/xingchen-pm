@@ -32,9 +32,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .balls{display:flex;justify-content:center;align-items:flex-start;gap:0;margin:13px 0 9px}.plus{flex:0 0 auto;width:auto;min-width:14px;height:42px;display:flex;align-items:center;justify-content:center;margin:0 6px;padding:0;font:700 20px/1 "Courier New",monospace;color:#333;align-self:flex-start}
 .bw{display:flex;flex-direction:column;align-items:center;gap:3px;width:44px;flex:0 0 44px;text-align:center}
 .b{width:42px;height:42px;border-radius:4px;display:grid;place-items:center;border:3px solid #2b1a12;color:#fff;font:900 18px/1 "Courier New",monospace;box-shadow:0 1px 0 rgba(0,0,0,.15)}
-.b.b{background:#2f6b96;border-color:#17384f}
-.b.g{background:#2f7a56;border-color:#1b4c34}
-.b.special{width:44px;height:44px;border:2px solid #7a1f18;background:#c0392b;font:900 24px/1 "Courier New",monospace;box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
+.b.b{background:#28647e;border-color:#17384f}
+.b.g{background:#2f7a55;border-color:#1b4c34}
+.b.special{width:44px;height:44px;border:2px solid rgba(0,0,0,.45);font:900 24px/1 "Courier New",monospace;box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
 .z{font:900 13px/1.1 "Songti SC",serif;color:#2b1a12;white-space:nowrap;text-align:center;width:100%}
 .tf{display:flex;justify-content:space-between;gap:6px;border-top:2px dashed #cdb79c;padding-top:8px;font:700 10px/1.4 "Courier New",monospace;color:#7c6b59}
 .tf b{color:#98322d}
