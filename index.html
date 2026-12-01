@@ -113,10 +113,11 @@
   }
   function defsBattle() {
     return [
-      { id: "sixZodiac", name: "六肖中特", fn: function (rows, i) {
-        if (!prevOf(rows, i)) return null; var zs = topZ(rows, i + 1, 5, 6);
-        return { pick: {zs: zs}, text: "六肖:" + zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
-      } },
+      { id: "sixZodiac", name: "杀热尾", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var o = tally(flat(rows, i + 1, 5), function (x) { return x.tail; });
+        var kill = Object.keys(o).map(function (t) { return parseInt(t, 10); }).sort(function (a, b) { return (o[b] || 0) - (o[a] || 0) || a - b; }).slice(0, 2);
+        return { pick: {kill: kill}, text: "杀尾:" + kill.join("/"), judge: function (a) { return kill.indexOf(a.tail) < 0; } };
+      } },,,
       { id: "size", name: "精准大小", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var rec = sizeOf(spOf(p).c);
         return { pick: {size: rec}, text: rec, judge: function (a) { return sizeOf(a.c) === rec; } };
@@ -141,11 +142,10 @@
         var zs = [ZO[(idx + 11) % 12], z, ZO[(idx + 1) % 12], ZO[(idx + 2) % 12]];
         return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
       } },
-      { id: "u2", name: "生肖接力牌", fn: function (rows, i) {
-        var p = prevOf(rows, i); if (!p) return null; var z = spOf(p).z, idx = ZO.indexOf(z);
-        var zs = [z, ZO[(idx + 1) % 12], ZO[(idx + 2) % 12], ZO[(idx + 3) % 12]];
-        return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
-      } },
+      { id: "u2", name: "绝杀六肖", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var kill = leastZ(rows, i + 1, 10, 6);
+        return { pick: {kill: kill}, text: "杀:" + kill.join(""), judge: function (a) { return kill.indexOf(a.z) < 0; } };
+      } },,
       { id: "u3", name: "绝杀尾数", fn: function (rows, i) {
         if (!rows[i + 1]) return null; var kill = leastTail(rows, i + 1, 10, 2);
         return { pick: {kill: kill}, text: "杀尾:" + kill.join("/"), judge: function (a) { return kill.indexOf(a.tail) < 0; } };
@@ -170,11 +170,13 @@
         var zs = [z, ZO[(idx + 6) % 12], ZO[(idx + 3) % 12], ZO[(idx + 9) % 12]];
         return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
       } },
-      { id: "u8", name: "落球位牌", fn: function (rows, i) {
-        var p = prevOf(rows, i); if (!p) return null; var z = spOf(p).z, idx = ZO.indexOf(z);
-        var zs = [z, ZO[(idx + 1) % 12], ZO[(idx + 2) % 12], ZO[(idx + 3) % 12]];
-        return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
-      } },
+      { id: "u8", name: "单双二肖牌", fn: function (rows, i) {
+        var p = prevOf(rows, i); if (!p) return null; var rec = PM.isOdd(spOf(p).c) ? "双数" : "单数", odd = rec === "单数";
+        var pool = ZO.filter(function (z) { var n0 = PM.allNums(0).filter(function (x) { return x.z === z; })[0]; return n0 && (PM.isOdd(n0.c) !== odd); });
+        var cnt = tally(flat(rows, i + 1, 5), function (x) { return x.z; });
+        var aux = pool.sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0) || ZO.indexOf(a) - ZO.indexOf(b); }).slice(0, 2);
+        return { pick: {parity: rec, zs: aux}, text: rec + "+" + aux.join(""), judge: function (a) { return (PM.isOdd(a.c) === odd) || aux.indexOf(a.z) >= 0; } };
+      } },,,
       { id: "u9", name: "六肖六码", fn: function (rows, i) {
         if (!rows[i + 1]) return null; var six = topZ(rows, i + 1, 5, 6), nums = topN(rows, i + 1, 5, 6);
         return { pick: {zs: six, ns: nums}, text: six.join("") + "+" + nums.map(pad).join(" "), judge: function (a) { return six.indexOf(a.z) >= 0 || nums.indexOf(a.n) >= 0; } };
@@ -187,9 +189,9 @@
       } },
       { id: "n2", name: "合数牌", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var s = digitSum(spOf(p).c);
-        var hs = [s - 3, s - 2, s - 1, s + 1, s + 2, s + 3].filter(function (x) { return x >= 0 && x <= 13; });
+        var hs = [s - 1, s, s + 1, s + 2].filter(function (x) { return x >= 0 && x <= 13; });
         return { pick: {sums: hs}, text: "合" + hs.join("/"), judge: function (a) { return hs.indexOf(digitSum(a.c)) >= 0; } };
-      } },
+      } },,
       { id: "n3", name: "半波牌", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var cur = halfWave(spOf(p));
         var all = ["红单", "红双", "蓝单", "蓝双", "绿单", "绿双"];
@@ -201,12 +203,10 @@
         var male = ["鼠", "虎", "龙", "马", "猴", "狗"], rec = male.indexOf(spOf(p).z) >= 0 ? "女肖" : "男肖";
         return { pick: {group: rec}, text: rec, judge: function (a) { return (male.indexOf(a.z) >= 0 ? "男肖" : "女肖") === rec; } };
       } },
-      { id: "n5", name: "连肖牌", fn: function (rows, i) {
-        if (!rows[i + 1] || !rows[i + 2]) return null;
-        var z1 = spOf(rows[i + 1]).z, z2 = spOf(rows[i + 2]).z, idx = ZO.indexOf(z2);
-        var zs = [z1, z2, ZO[(idx + 1) % 12], ZO[(idx + 2) % 12]];
-        return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
-      } },
+      { id: "n5", name: "绝杀二肖", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var kill = leastZ(rows, i + 1, 10, 2);
+        return { pick: {kill: kill}, text: "杀:" + kill.join(""), judge: function (a) { return kill.indexOf(a.z) < 0; } };
+      } },,,
       { id: "n6", name: "九肖牌", fn: function (rows, i) {
         if (!rows[i + 1]) return null; var nine = topZ(rows, i + 1, 5, 9);
         return { pick: {zs: nine}, text: "九肖:" + nine.join(""), judge: function (a) { return nine.indexOf(a.z) >= 0; } };
@@ -241,9 +241,9 @@
       '</div>';
   }
   /* 覆盖率（号码数）与平特类口径：seven=6正码+特码任一命中即准；kill=7码全避开才算准 */
-  var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 8, fourUnlike: 16, sixZodiac: 24, size: 25, heads: 30, killTable: 16,
-    u1: 16, u2: 16, u3: 39, u4: 15, u5: 32, u6: 20, u7: 16, u8: 16, u9: 28,
-    n1: 10, n2: 24, n3: 17, n4: 24, n5: 16, n6: 36, n7: 20, n8: 32,
+  var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 8, fourUnlike: 16, sixZodiac: 39, size: 25, heads: 30, killTable: 32,
+    u1: 16, u2: 25, u3: 39, u4: 15, u5: 32, u6: 20, u7: 16, u8: 33, u9: 30,
+    n1: 10, n2: 16, n3: 17, n4: 24, n5: 41, n6: 36, n7: 20, n8: 32,
     m1: 10, m2: 16, m3: 33, m4: 32, m5: 13, m6: 16, m7: 15, m8: 24 };
   var SEVEN = { idiom: 1, n1: 1 };
   var KILL = {};
