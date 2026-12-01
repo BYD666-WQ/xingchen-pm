@@ -99,7 +99,7 @@
       { id: "idiom", name: "成语平特", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null;
         var idm = IDIOMS[spOf(p).n % IDIOMS.length];
-        var zs = idm.split("").filter(function (ch) { return ZCHAR[ch]; });
+        var zs = idm.split("").filter(function (ch) { return ZCHAR[ch]; }).slice(0, 1);
         return { pick: {idiom: idm, zodiacs: zs}, text: idm + "(" + zs.join("") + ")",
           judge: function (a) { return zs.indexOf(a.z) >= 0; } };
       } },
@@ -242,7 +242,7 @@
   }
   /* 覆盖率（号码数）与平特类口径：seven=6正码+特码任一命中即准；kill=7码全避开才算准 */
   var KILLSET = { killZodiac: 1, sixZodiac: 1, u3: 1, n8: 1, n5: 1, killTable: 1, u2: 1 };
-  var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 8, fourUnlike: 16, sixZodiac: 39, size: 25, heads: 30, killTable: 32,
+  var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 5, fourUnlike: 16, sixZodiac: 39, size: 25, heads: 30, killTable: 32,
     u1: 16, u2: 25, u3: 39, u4: 15, u5: 32, u6: 20, u7: 16, u8: 33, u9: 30,
     n1: 10, n2: 16, n3: 17, n4: 24, n5: 41, n6: 36, n7: 20, n8: 32,
     m1: 10, m2: 16, m3: 33, m4: 32, m5: 13, m6: 16, m7: 15, m8: 24 };
