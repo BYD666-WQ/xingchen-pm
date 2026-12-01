@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .stub i{display:none}
 .stub .sl{display:block}
 .stub b{display:block;font:900 15px/1.2 "Songti SC",serif;white-space:nowrap}
-.stub span{display:block;margin-top:2px;font:700 9.5px/1.3 "Courier New",monospace;color:#7c6b59;white-space:nowrap;letter-spacing:-.2px}
+.stub span{display:block;margin-top:2px;font:700 9px/1.35 "Courier New",monospace;color:#7c6b59;white-space:nowrap;letter-spacing:-.25px}
 .stub em{display:none}
 .stub.on{background:#98322d;border-color:#98322d}
 .stub.on b{color:#98322d}

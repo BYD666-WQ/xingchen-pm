@@ -309,7 +309,7 @@
 
   function renderStubs() {
     byId("stubs").innerHTML = G.map(function (game) {
-      var g = record(game), issue = g && g.issue != null ? PM.shortIssue(g.issue) + " 期" : "—";
+      var g = record(game), issue = g && g.issue != null ? PM.shortIssue(g.issue) + "期" : "—";
       var time = game.id === "hk" ? "周二/四/六 " + game.time : "每天 " + game.time;
       return '<button class="stub ' + (state.active === game.id ? "on" : "") + '" data-g="' + game.id + '"><span class="sl"><i>' + game.name.charAt(0) + '</i><span><b>' + game.name + '</b><span>' + issue + ' · ' + time + '</span></span></span><em>›</em></button>';
     }).join("");
