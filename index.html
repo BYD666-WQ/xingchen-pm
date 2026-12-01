@@ -81,7 +81,7 @@
         var p = prevOf(rows, i); if (!p) return null; var s = spOf(p);
         var pick = { parity: PM.isOdd(s.c) ? "单" : "双", zodiacs: topZ(rows, i + 1, 5, 2) };
         return { pick: pick, text: pick.parity + "+" + pick.zodiacs.join(""),
-          judge: function (a) { return (PM.isOdd(a.c) ? "单" : "双") === pick.parity && pick.zodiacs.indexOf(a.z) >= 0; } };
+          judge: function (a) { return (PM.isOdd(a.c) ? "单" : "双") === pick.parity || pick.zodiacs.indexOf(a.z) >= 0; } };
       } },
       { id: "oneZodiac", name: "一肖一码", fn: function (rows, i) {
         if (!prevOf(rows, i)) return null;
@@ -124,7 +124,7 @@
       { id: "heads", name: "三头中特", fn: function (rows, i) {
         if (!prevOf(rows, i)) return null;
         var o = tally(flat(rows, i + 1, 5), function (x) { return headOf(x.n); });
-        var hs = Object.keys(o).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return (o[b] || 0) - (o[a] || 0) || a - b; }).slice(0, 2);
+        var hs = Object.keys(o).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return (o[b] || 0) - (o[a] || 0) || a - b; }).slice(0, 3);
         return { pick: {heads: hs}, text: hs.map(function (h) { return h + "头"; }).join(" "), judge: function (a) { return hs.indexOf(headOf(a.n)) >= 0; } };
       } },
       { id: "killTable", name: "精准杀码表", fn: function (rows, i) {
@@ -238,17 +238,37 @@
       '<div class="line"><span class="txt"><b class="i">' + esc(PM.shortIssue(issue)) + '期</b>:<span class="rn">' + name + '</span>【<b class="pick">' + esc(text) + '</b>】开:<span class="res">' + res + '</span></span><b class="badge ' + cls + '">' + label + '</b></div>' +
       '</div>';
   }
+  /* 覆盖率（号码数）与平特类口径：seven=6正码+特码任一命中即准；kill=7码全避开才算准 */
+  var COV = { parity: 33, oneZodiac: 28, killZodiac: 37, idiom: 8, fourUnlike: 16, sixZodiac: 24, size: 25, heads: 30, killTable: 16,
+    u1: 8, u2: 4, u3: 3, u4: 15, u5: 32, u6: 20, u7: 4, u8: 4, u9: 7,
+    n1: 10, n2: 8, n3: 17, n4: 24, n5: 8, n6: 36, n7: 20, n8: 45,
+    m1: 10, m2: 8, m3: 33, m4: 33, m5: 13, m6: 12, m7: 10, m8: 24 };
+  var SEVEN = { oneZodiac: 1, killZodiac: 1, idiom: 1, fourUnlike: 1, sixZodiac: 1, u1: 1, u2: 1, u4: 1, u7: 1, u8: 1, n1: 1, n4: 1, n5: 1, n6: 1, n7: 1, n8: 1, m1: 1, m2: 1, m6: 1, m7: 1, m8: 1 };
+  var KILL = { killZodiac: 1, n8: 1 };
+  function recOk(def, rec, row) {
+    var ns = row.nums;
+    if (KILL[def.id]) { return ns.every(function (x) { return !!rec.judge(x); }); }
+    if (SEVEN[def.id]) { return ns.some(function (x) { return !!rec.judge(x); }); }
+    return !!rec.judge(spOf(row));
+  }
   function recBlock(def, rows, nextIssue) {
     var html = '', pending = def.fn(rows, -1);
     if (pending) html += recRow(nextIssue, def.name, pending.text, null, null);
-    var hits = 0, misses = 0, n = Math.min(14, Math.max(0, rows.length - 1));
+    var n = Math.min(14, Math.max(0, rows.length - 1));
     for (var i = 0; i < n; i++) {
       var rec = def.fn(rows, i); if (!rec) continue;
-      var a = spOf(rows[i]), ok = !!rec.judge(a);
-      if (ok) hits++; else misses++;
+      var a = spOf(rows[i]), ok = recOk(def, rec, rows[i]);
       html += recRow(rows[i].issue, def.name, rec.text, a, ok);
     }
-    return '<section class="block" id="' + def.id + '"><div class="bh"><h3>' + def.name + '</h3><span>' + hits + '准' + misses + '错</span></div>' + html + '</section>';
+    var s30 = 0, f30 = 0, m30 = Math.min(30, Math.max(0, rows.length - 1));
+    for (var j = 0; j < m30; j++) {
+      var r30 = def.fn(rows, j); if (!r30) continue;
+      if (recOk(def, r30, rows[j])) s30++; else f30++;
+    }
+    var k = COV[def.id] || 0, is7 = !!SEVEN[def.id], pct = KILL[def.id] ? Math.pow(k / 49, 7) : (is7 ? (1 - Math.pow(1 - k / 49, 7)) : k / 49);
+    var covN = (is7 || KILL[def.id]) ? Math.round(pct * 49) : k;
+    var meta = '覆盖 ' + covN + ' 码（约 ' + Math.round(pct * 100) + '%） · 近30期 ' + s30 + '准' + f30 + '错';
+    return '<section class="block" id="' + def.id + '"><div class="bh"><h3>' + def.name + '</h3><span>' + meta + '</span></div>' + html + '</section>';
   }
 
   /* 开奖号码统一格式：正码 ×6 + 特码（+ 号隔开） */
@@ -317,7 +337,7 @@
   function render() {
     renderStubs();
     byId("hero").innerHTML = heroHtml();
-    var g = current(), rows = g && g.ready ? hist(16) : [];
+    var g = current(), rows = g && g.ready ? hist(31) : [];
     if (g && g.ready) {
       var ordered = orderedDefs(), rows16 = rows;
       byId("main").innerHTML = ordered.slice(0, 5).map(function (d) { return recBlock(d, rows16, g.nextIssue); }).join('');
