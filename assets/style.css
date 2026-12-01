@@ -11,14 +11,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .brand small{display:block;margin-top:4px;font:700 9px/1 "Courier New",monospace;color:#7c6b59;letter-spacing:.12em}
 .site-tag{text-align:right;font:700 10px/1.5 "Courier New",monospace;color:#7c6b59}
 .site-tag b{display:block;color:#98322d;font-size:11px}
-.stubs{border-top:1px dashed #cdb79c;margin-top:4px}
-.stub{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed #cdb79c;width:100%;text-align:left;color:inherit}
-.stub i{width:30px;height:30px;border:1px solid #98322d;border-radius:50%;display:grid;place-items:center;color:#98322d;font:900 11px/1 "Songti SC",serif;font-style:normal;flex:0 0 30px}
-.stub .sl{display:flex;align-items:center;gap:8px}
-.stub b{display:block;font:900 15px/1.2 "Songti SC",serif}
-.stub span{display:block;margin-top:2px;font:700 10px/1.2 "Courier New",monospace;color:#7c6b59}
-.stub em{font:900 14px/1 "Courier New",monospace;color:#98322d;font-style:normal}
-.stub.on{background:#fffaf0}
+.stubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-right:4px;margin:4px 0 6px}
+.stub{min-width:0;display:block;border:2px solid #b9a184;background:#fffaf0;padding:6px 3px;text-align:center;color:#32281f;overflow:hidden}
+.stub i{display:none}
+.stub .sl{display:block}
+.stub b{display:block;font:900 15px/1.2 "Songti SC",serif;white-space:nowrap}
+.stub span{display:block;margin-top:2px;font:700 9.5px/1.3 "Courier New",monospace;color:#7c6b59;white-space:nowrap;letter-spacing:-.2px}
+.stub em{display:none}
+.stub.on{background:#98322d;border-color:#98322d}
 .stub.on b{color:#98322d}
 .ticket{background:#fffaf0;border:1px solid #cdb79c;position:relative;padding:13px 14px 11px;margin-top:8px}
 .ticket:before,.ticket:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#f2e8d8;border:1px solid #cdb79c;top:58%}
@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .th b em{font:700 11px/1 "Songti SC",serif;color:#7c6b59;font-style:normal;margin-left:3px}
 .th p{margin:0;text-align:right;font:700 10px/1.6 "Courier New",monospace;color:#7c6b59;white-space:nowrap}
 .th p b{font:800 12px/1.4 Arial;color:#32281f}
-.balls{display:flex;justify-content:center;align-items:flex-start;gap:4px;margin:13px 0 9px}.plus{display:inline-block;font:900 16px/1 Arial;color:#c9a227;margin:9px 1px 0;flex:none}
+.balls{display:flex;justify-content:center;align-items:flex-start;gap:0;margin:13px 0 9px}.plus{flex:0 0 18px;width:18px;height:42px;display:flex;align-items:center;justify-content:center;margin:0 6px;font:900 16px/1 "Courier New",monospace;color:#98322d;align-self:flex-start}
 .bw{display:flex;flex-direction:column;align-items:center;gap:3px;width:44px;flex:0 0 44px;text-align:center}
 .b{width:42px;height:42px;border-radius:4px;display:grid;place-items:center;border:3px solid #2b1a12;color:#fff;font:900 18px/1 "Courier New",monospace;box-shadow:0 1px 0 rgba(0,0,0,.15)}
 .b.b{background:#2f6b96;border-color:#17384f}
@@ -87,7 +87,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .nav a.on{color:#98322d}
 .warn{border:1px dashed #98322d;color:#98322d;padding:6px 10px;font:700 12px/1.5 "Courier New",monospace;margin:8px 0}
 @media(max-width:360px){.app{padding-left:12px;padding-right:12px}.rec{font-size:14px}.b{width:32px;height:32px}}
-.plus{font:900 15px/1 "Courier New",monospace;color:#98322d;align-self:center;padding:0;flex:0 0 auto}
 .arch{border-top:1px solid #32281f}
 .arow{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px dotted #cdb79c;font:700 12px/1.4 "Courier New",monospace;color:#7c6b59}
 .arow b{color:#32281f;font:700 13px/1.4 "Courier New",monospace}
@@ -108,3 +107,4 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .topnav a{flex:1;text-align:center;padding:8px 0;font:800 13px/1.2 "Songti SC",serif;color:#8d2a22;border-right:2px solid #98322d;text-decoration:none}
 .topnav a:last-child{border-right:0}
 .topnav a.on{background:#98322d;color:#fffaf0}
+.stub.on b,.stub.on span{color:#fffaf0}

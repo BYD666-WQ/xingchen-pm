@@ -33,7 +33,7 @@
   var GAMES = [
     {id:"newhk", name:"新港", en:"NEW HK", type:"manual", days:[0,1,2,3,4,5,6], time:"21:34"},
     {id:"newmo", name:"新澳", en:"NEW MACAU", type:"draw", rule:"Macau", match:"新澳", days:[0,1,2,3,4,5,6], time:"21:30"},
-    {id:"hk", name:"香港", en:"HONG KONG", type:"draw", rule:"HongKong", match:"香港", days:[0], time:"21:30"}
+    {id:"hk", name:"香港", en:"HONG KONG", type:"draw", rule:"HongKong", match:"香港", days:[2,4,6], time:"21:30"}
   ];
 
   function pad(n) { n = parseInt(n, 10); return (n < 10 ? "0" : "") + n; }

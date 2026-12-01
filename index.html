@@ -9,7 +9,7 @@
   <a class="brand" href="#top"><span class="logo">牌</span><span><b>牌面</b><small>PM · 存根 / 开奖资料</small></span></a>
   <div class="site-tag"><b>开奖资料站</b>pm.789012.com</div>
 </header>
-<div class="topnav"><a href="index.html" class="on">首页</a><a href="history.html">开奖记录</a><a href="gallery.html">图库</a><a href="downloads.html">下载</a></div>
+<div class="topnav"><a href="index.html" class="on">首页</a><a href="history.html">开奖记录</a><a href="gallery.html">图库</a></div>
 <div class="stubs" id="stubs"></div>
 <main>
   <section id="hero"></section>
@@ -21,8 +21,6 @@
   <div id="archive"></div>
   <div class="sec" id="battleSec"><h2>战报 · 回填</h2><span>真实开奖回填 · 准 / 错</span></div>
   <div id="battle"></div>
-  <div class="sec" id="downloadsSec"><h2>资料下载</h2><span>独立下载页 · 9 个真实文件</span></div>
-  <div id="downloads"></div>
 </main>
 <div class="note" id="about"><b>牌面 · 开奖资料站</b>　pm.789012.com<br>数据来源：789012.com 公开开奖数据（主站 → GitHub raw 双源兜底）· 只读不写入<br>每块按期记录：推荐只用该期之前的数据计算，开奖后回填并判准/错；开奖号码格式「正码 ×6 + 特码」<br>仅供查阅，不构成投注建议</div>
 </div>
@@ -179,12 +177,52 @@
       { id: "u9", name: "重号牌", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var set = p.nums.map(function (x) { return x.n; });
         return { pick: {codes: set}, text: set.map(pad).join(" "), judge: function (a) { return set.indexOf(a.n) >= 0; } };
+      } },
+      /* ---- 第二批：8 个预测块（s03 独有，与 s09 不重名同规则） ---- */
+      { id: "n1", name: "平特二尾", fn: function (rows, i) {
+        var p = prevOf(rows, i); if (!p) return null; var t = spOf(p).tail;
+        var ts = [t, (t + 1) % 10];
+        return { pick: {tails: ts}, text: "尾" + ts.join("/"), judge: function (a) { return ts.indexOf(a.tail) >= 0; } };
+      } },
+      { id: "n2", name: "合数牌", fn: function (rows, i) {
+        var p = prevOf(rows, i); if (!p) return null; var s = digitSum(spOf(p).c);
+        var hs = [s - 1, s + 1].filter(function (x) { return x >= 0 && x <= 13; });
+        return { pick: {sums: hs}, text: "合" + hs.join("/"), judge: function (a) { return hs.indexOf(digitSum(a.c)) >= 0; } };
+      } },
+      { id: "n3", name: "半波牌", fn: function (rows, i) {
+        var p = prevOf(rows, i); if (!p) return null; var cur = halfWave(spOf(p));
+        var all = ["红单", "红双", "蓝单", "蓝双", "绿单", "绿双"];
+        var rest = all.filter(function (x) { return x !== cur; }).slice(0, 2);
+        return { pick: {hw: rest}, text: rest.join(" "), judge: function (a) { return rest.indexOf(halfWave(a)) >= 0; } };
+      } },
+      { id: "n4", name: "男肖女肖", fn: function (rows, i) {
+        var p = prevOf(rows, i); if (!p) return null;
+        var male = ["鼠", "虎", "龙", "马", "猴", "狗"], rec = male.indexOf(spOf(p).z) >= 0 ? "女肖" : "男肖";
+        return { pick: {group: rec}, text: rec, judge: function (a) { return (male.indexOf(a.z) >= 0 ? "男肖" : "女肖") === rec; } };
+      } },
+      { id: "n5", name: "连肖牌", fn: function (rows, i) {
+        if (!rows[i + 1] || !rows[i + 2]) return null;
+        var pair = [spOf(rows[i + 1]).z, spOf(rows[i + 2]).z];
+        return { pick: {zs: pair}, text: pair.join(""), judge: function (a) { return pair.indexOf(a.z) >= 0; } };
+      } },
+      { id: "n6", name: "九肖牌", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var nine = topZ(rows, i + 1, 5, 9);
+        return { pick: {zs: nine}, text: "九肖:" + nine.join(""), judge: function (a) { return nine.indexOf(a.z) >= 0; } };
+      } },
+      { id: "n7", name: "五肖牌", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var five = topZ(rows, i + 1, 5, 5);
+        return { pick: {zs: five}, text: "五肖:" + five.join(""), judge: function (a) { return five.indexOf(a.z) >= 0; } };
+      } },
+      { id: "n8", name: "绝杀一肖", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var killed = leastZ(rows, i + 1, 10, 1);
+        return { pick: {kill: killed}, text: "杀:" + killed.join(""), judge: function (a) { return killed.indexOf(a.z) < 0; } };
       } }
+
     ];
   }
 
   /* 本站板块顺序（不照 schema 的 homepageOrder）：前 5 块 = 单数双数/四不像/成语平特/生肖对冲/重号 */
-  var ORDER = ["parity", "fourUnlike", "idiom", "u7", "u9", "killZodiac", "oneZodiac", "u1", "u4", "sixZodiac", "u3", "size", "u8", "heads", "u5", "u2", "killTable", "u6"];
+  var ORDER = ["parity", "fourUnlike", "idiom", "u7", "u9", "killZodiac", "oneZodiac", "u1", "u4", "sixZodiac", "u3", "size", "u8", "heads", "u5", "u2", "killTable", "u6", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8"];
   function orderedDefs() {
     var all = defsMain().concat(defsBattle()), map = {};
     all.forEach(function (d) { map[d.id] = d; });
@@ -198,7 +236,7 @@
     var rowCls = ok === null ? "row pend" : (ok ? "row hit" : "row miss");
     return '<div class="rec ' + rowCls + '">' +
       '<div class="line"><span class="txt"><b class="i">' + esc(PM.shortIssue(issue)) + '期</b>:<span class="rn">' + name + '</span>【<b class="pick">' + esc(text) + '</b>】开:<span class="res">' + res + '</span></span><b class="badge ' + cls + '">' + label + '</b></div>' +
-      '<div class="pickline">推荐：' + esc(text) + '；真实特码：' + (actual ? esc(actual.z) + esc(actual.c) : "？00 待开") + '</div></div>';
+      '</div>';
   }
   function recBlock(def, rows, nextIssue) {
     var html = '', pending = def.fn(rows, -1);
@@ -269,47 +307,10 @@
     return '<div class="rows">' + (rows.length ? rows.join('') : '<div style="padding:8px">暂无历史</div>') + '</div>';
   }
 
-  function buildDownloads(g, rows) {
-    function backtestCsv() {
-      var lines = ["板块,期号,推荐,开奖,结果"], defs = defsMain().concat(defsBattle());
-      var n = Math.min(14, Math.max(0, rows.length - 1));
-      for (var i = 0; i < n; i++) {
-        var a = spOf(rows[i]);
-        for (var d = 0; d < defs.length; d++) {
-          var rec = defs[d].fn(rows, i); if (!rec) continue;
-          var txt = rec.text.replace(/"/g, "'");
-          lines.push([defs[d].name, rows[i].issue, txt, a.z + a.c, rec.judge(a) ? "准" : "错"].join(","));
-        }
-      }
-      return lines.join("\n");
-    }
-    return [
-      {name: "benqi-shuju.json", desc: "本期 7 码 + 属性（正码 ×6 + 特码）", text: JSON.stringify({game: g.name, issue: g.issue, date: g.date, nums: g.nums}, null, 2), type: "application/json"},
-      {name: "lishi-16qi.json", desc: "近 16 期开奖记录", text: JSON.stringify(rows.map(function (r) { return {issue: r.issue, nums: r.nums}; }), null, 2), type: "application/json"},
-      {name: "shengxiao-biao.json", desc: "12 生肖号码归属表", text: JSON.stringify(PM.ZODIAC_ORDER.map(function (z) { return {zodiac: z, nums: zNums(z, g.date)}; }), null, 2), type: "application/json"},
-      {name: "wuxing-nayin.txt", desc: "五行纳音号码表", text: PM.allNums(g.date).map(function (x) { return x.c + " " + x.z + " " + x.color + " " + x.wuxing; }).join("\n"), type: "text/plain"},
-      {name: "bose-fenqu.txt", desc: "红 / 蓝 / 绿波分区", text: ["红", "蓝", "绿"].map(function (c) { return c + "波: " + PM.allNums(g.date).filter(function (x) { return x.color === c; }).map(function (x) { return x.c; }).join(" "); }).join("\n"), type: "text/plain"},
-      {name: "tuijian-huice.csv", desc: "18 块推荐回测明细", text: backtestCsv(), type: "text/csv"},
-      {name: "tuku-biaodan.txt", desc: "图库玄机彩图清单", text: ZO.map(function (z) { return z + " " + numIn(z, g.date); }).join("\n"), type: "text/plain"},
-      {name: "quanliang.csv", desc: "全量号码属性 CSV", text: "号码,生肖,波色,五行,尾数\n" + PM.allNums(g.date).map(function (x) { return [x.c, x.z, x.color, x.wuxing, x.tail].join(","); }).join("\n"), type: "text/csv"},
-      {name: "shuoming.txt", desc: "数据说明与免责声明", text: "牌面 · 开奖资料站 pm.789012.com\n数据来源：789012.com 公开开奖数据（只读）\n每块按期记录推荐 → 开奖 → 准/错；开户号码格式：正码 ×6 + 特码。\n仅供查阅，不构成投注建议。", type: "text/plain"}
-    ];
-  }
-  function humanSize(t) { return t.length >= 1024 ? (t.length / 1024).toFixed(1) + " KB" : t.length + " B"; }
-  function doDownload(i) {
-    var it = state.dl[i]; if (!it) return;
-    try {
-      var blob = new Blob([it.text], {type: it.type || "text/plain"});
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = it.name;
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 300);
-    } catch (e) {}
-  }
-
   function renderStubs() {
     byId("stubs").innerHTML = G.map(function (game) {
       var g = record(game), issue = g && g.issue != null ? PM.shortIssue(g.issue) + " 期" : "—";
-      var time = game.id === "hk" ? "周日 " + game.time : "每天 " + game.time;
+      var time = game.id === "hk" ? "周二/四/六 " + game.time : "每天 " + game.time;
       return '<button class="stub ' + (state.active === game.id ? "on" : "") + '" data-g="' + game.id + '"><span class="sl"><i>' + game.name.charAt(0) + '</i><span><b>' + game.name + '</b><span>' + issue + ' · ' + time + '</span></span></span><em>›</em></button>';
     }).join("");
   }
@@ -323,9 +324,8 @@
       byId("gallery").innerHTML = galleryHtml(g, g.date || Date.now());
       byId("archive").innerHTML = archiveHtml();
       byId("battle").innerHTML = ordered.slice(5).map(function (d) { return recBlock(d, rows16, g.nextIssue); }).join('');
-      byId("downloads").innerHTML = '<a class="dlentry" href="downloads.html"><b>资料下载</b><span>9 个真实文件 · 进入下载页 ›</span></a>';
     } else {
-      byId("main").innerHTML = ''; byId("gallery").innerHTML = ''; byId("archive").innerHTML = ''; byId("battle").innerHTML = ''; byId("downloads").innerHTML = '';
+      byId("main").innerHTML = ''; byId("gallery").innerHTML = ''; byId("archive").innerHTML = ''; byId("battle").innerHTML = '';
     }
     var old = document.getElementById("dataWarn");
     if (state.error) {
@@ -353,8 +353,6 @@
     if (el) el.textContent = PM.fmtLeft(PM.nextDraw(g.time, g.days).getTime() - Date.now());
   }
   document.addEventListener("click", function (e) {
-    var dl = e.target.closest ? e.target.closest("[data-dl]") : null;
-    if (dl) { doDownload(parseInt(dl.getAttribute("data-dl"), 10)); return; }
     var t = e.target.closest ? e.target.closest("[data-g]") : null;
     if (t) changeGame(t.getAttribute("data-g"));
   });
