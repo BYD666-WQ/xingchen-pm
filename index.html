@@ -87,7 +87,7 @@
         return { pick: pick, text: pick.parity + "+" + pick.zodiacs.join(""),
           judge: function (a) { return (PM.isOdd(a.c) ? "单" : "双") === pick.parity || pick.zodiacs.indexOf(a.z) >= 0; } };
       } },
-      { id: "oneZodiac", name: "一肖一码", fn: function (rows, i) {
+      { id: "oneZodiac", name: "三肖三码", fn: function (rows, i) {
         if (!prevOf(rows, i)) return null;
         var zs = topZ(rows, i + 1, 5, 3), nums = topN(rows, i + 1, 5, 3);
         return { pick: {zs: zs, ns: nums}, text: zs.join("") + "+" + nums.map(pad).join(" "), judge: function (a) { return zs.indexOf(a.z) >= 0 || nums.indexOf(a.n) >= 0; } };
@@ -137,7 +137,7 @@
           } };
       } },
       /* ---- 9 个 s03 独有预测板块 ---- */
-      { id: "u1", name: "邻肖牌", fn: function (rows, i) {
+      { id: "u1", name: "四肖邻码", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var z = spOf(p).z, idx = ZO.indexOf(z);
         var zs = [ZO[(idx + 11) % 12], z, ZO[(idx + 1) % 12], ZO[(idx + 2) % 12]];
         return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
@@ -165,7 +165,7 @@
         var hs = [(h + 1) % 5, (h + 2) % 5];
         return { pick: {heads: hs}, text: hs.map(function (x) { return x + "头"; }).join(" "), judge: function (a) { return hs.indexOf(headOf(a.c)) >= 0; } };
       } },
-      { id: "u7", name: "生肖对冲牌", fn: function (rows, i) {
+      { id: "u7", name: "四肖对冲", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var z = spOf(p).z, idx = ZO.indexOf(z);
         var zs = [z, ZO[(idx + 6) % 12], ZO[(idx + 3) % 12], ZO[(idx + 9) % 12]];
         return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
@@ -241,6 +241,7 @@
       '</div>';
   }
   /* 覆盖率（号码数）与平特类口径：seven=6正码+特码任一命中即准；kill=7码全避开才算准 */
+  var KILLSET = { killZodiac: 1, sixZodiac: 1, u3: 1, n8: 1, n5: 1, killTable: 1, u2: 1 };
   var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 8, fourUnlike: 16, sixZodiac: 39, size: 25, heads: 30, killTable: 32,
     u1: 16, u2: 25, u3: 39, u4: 15, u5: 32, u6: 20, u7: 16, u8: 33, u9: 30,
     n1: 10, n2: 16, n3: 17, n4: 24, n5: 41, n6: 36, n7: 20, n8: 32,
@@ -267,7 +268,7 @@
       var r30 = def.fn(rows, j); if (!r30) continue;
       if (recOk(def, r30, rows[j])) s30++; else f30++;
     }
-    var k = COV[def.id] || 0, is7 = !!SEVEN[def.id], covPct = k / 49, theory = is7 ? (1 - Math.pow(1 - k / 49, 7)) : covPct;
+    var k = COV[def.id] || 0, isKill = !!KILLSET[def.id], is7 = !!SEVEN[def.id]; if (isKill) { k = 49 - k; } var covPct = k / 49, theory = isKill ? (1 - covPct) : (is7 ? (1 - Math.pow(1 - k / 49, 7)) : covPct);
     var meta = '覆盖 ' + k + ' 码（' + Math.round(covPct * 100) + '%） · 理论 ' + Math.round(theory * 100) + '% · 近30期 ' + s30 + '准' + f30 + '错';
     return '<section class="block" id="' + def.id + '"><div class="bh"><h3>' + def.name + '</h3><span>' + meta + '</span></div>' + html + '</section>';
   }
