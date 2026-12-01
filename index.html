@@ -189,7 +189,7 @@
       } },
       { id: "n2", name: "合数牌", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var s = digitSum(spOf(p).c);
-        var hs = [s - 1, s, s + 1, s + 2].filter(function (x) { return x >= 0 && x <= 13; });
+        var hs = [s - 3, s - 2, s - 1, s, s + 1, s + 2, s + 3].filter(function (x) { return x >= 0 && x <= 13; });
         return { pick: {sums: hs}, text: "合" + hs.join("/"), judge: function (a) { return hs.indexOf(digitSum(a.c)) >= 0; } };
       } },,
       { id: "n3", name: "半波牌", fn: function (rows, i) {
